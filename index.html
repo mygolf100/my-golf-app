@@ -1,0 +1,3894 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicon.svg">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      color: #222;
+      background: transparent;
+      min-height: 100vh;
+    }
+
+    h1 { color: #176b3a; }
+
+    .logo-letter-green { color: #17823b; }
+    .logo-letter-blue { color: #1976d2; }
+    .logo-letter-red { color: #d62828; }
+
+    .brand-lockup { display:flex; align-items:center; gap:8px; width:fit-content; }
+    .brand-lockup h1 { margin:0; font-size:clamp(30px, 7vw, 42px); letter-spacing:.02em; }
+    .golf-mascot { width:74px; height:68px; overflow:visible; flex:none; }
+    #globalLoadingOverlay { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(16,35,24,.28); backdrop-filter:blur(3px); }
+    #globalLoadingOverlay[hidden] { display:none; }
+    .global-loading-card { min-width:190px; padding:20px 28px 18px; border:1px solid rgba(255,255,255,.8); border-radius:20px; background:rgba(255,255,255,.94); box-shadow:0 12px 36px rgba(0,0,0,.2); display:flex; flex-direction:column; align-items:center; gap:6px; color:#245c37; font-weight:700; }
+    .global-loading-card .golf-mascot { width:88px; height:78px; }
+    .schedule-icon-button { width:42px; height:42px; padding:8px; border:0; border-radius:50%; background:rgba(255,255,255,.82); color:#176b3a; cursor:pointer; flex:none; }
+    .schedule-icon-button svg { display:block; width:100%; height:100%; }
+    .mascot-club { transform-box:view-box; transform-origin:58px 48px; animation:mascot-swing 3.4s ease-in-out infinite; }
+    .mascot-ball { transform-box:view-box; transform-origin:78px 73px; animation:mascot-ball-flight 3.4s ease-out infinite; }
+    .mascot-body { transform-box:view-box; transform-origin:48px 55px; animation:mascot-bob 3.4s ease-in-out infinite; }
+    @keyframes mascot-swing {
+      0%, 23% { transform:rotate(-105deg); }
+      37% { transform:rotate(-28deg); }
+      43%, 58% { transform:rotate(72deg); }
+      72%, 100% { transform:rotate(20deg); }
+    }
+    @keyframes mascot-ball-flight {
+      0%, 41% { transform:translate(0,0) scale(1); opacity:1; }
+      58% { transform:translate(11px,-16px) scale(.78); opacity:1; }
+      74%, 100% { transform:translate(30px,-30px) scale(.2); opacity:0; }
+    }
+    @keyframes mascot-bob {
+      0%, 24%, 55%, 100% { transform:translateY(0); }
+      40% { transform:translateY(2px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mascot-club, .mascot-ball, .mascot-body { animation:none; }
+      .mascot-ball { opacity:1; }
+    }
+
+    .golf-video-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+      pointer-events: none;
+      filter: saturate(1.14) contrast(1.06) brightness(1.06);
+      background: linear-gradient(180deg, #8fc9e8 0%, #c9e7ef 46%, #edf3d9 70%, #7cbd73 100%);
+    }
+
+    .golf-video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(17,50,25,.07));
+    }
+
+    #appContent {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 32px);
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.52);
+      border-radius: 16px;
+      background: rgba(255,255,255,.56);
+      box-shadow: 0 8px 32px rgba(25,70,45,.14);
+      backdrop-filter: blur(1px);
+    }
+
+    @media (max-width: 600px) {
+      #appContent { background: rgba(255,255,255,.66); }
+    }
+    #appContent.home-transparent { background: rgba(255,255,255,.20); }
+    @media (max-width: 600px) {
+      #appContent.home-transparent { background: rgba(255,255,255,.30); }
+    }
+    .history-video-background { position:fixed; inset:0; z-index:0; width:100vw; height:100vh; object-fit:cover; object-position:center 54%; filter:saturate(1.08) brightness(1.06); pointer-events:none; }
+    .history-video-overlay { position:fixed; inset:0; z-index:0; pointer-events:none; background:rgba(255,255,255,.12); }
+    #appContent.history-transparent { background:rgba(255,255,255,.34); }
+    @media (max-width:600px) { #appContent.history-transparent { background:rgba(255,255,255,.43); } }
+    @media (max-width:600px) { .golf-video-background { object-position:center 56%; } }
+    h2 { margin-bottom: 6px; }
+
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+
+    input, select, button { font: inherit; }
+
+    #createForm > input,
+    #analysisUserSelect {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      background: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 7px;
+      background: #176b3a;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .menu-screen {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .menu-screen button, .menu-screen a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 62px;
+      margin: 0;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 7px;
+      color: white;
+      font-size: clamp(15px, 4vw, 18px);
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    #menuAnalysisButton { background: #355f83; }
+    #menuHistoryButton { background: #6a5b8e; }
+    #menuSwingButton { background: #9a6b33; }
+    #menuCourseSearchButton { background: #287c74; }
+    #menuUsersButton { background: #3e7659; }
+    .back-button { background: #555; }
+
+    .home-rankings { margin-top:24px; }
+    .home-rankings h2 { margin-bottom:4px; }
+    .ranking-strip {
+      display:flex; width:100%; overflow-x:auto; overscroll-behavior-x:contain;
+      gap:10px; scroll-snap-type:x mandatory; scroll-behavior:smooth;
+      border:1px solid rgba(255,255,255,.65); border-radius:10px;
+      background:rgba(255,255,255,.42); scrollbar-width:none;
+      -webkit-overflow-scrolling:touch;
+    }
+    .ranking-strip::-webkit-scrollbar { display:none; }
+    .ranking-slide { flex:0 0 calc(100% - 52px); min-width:0; padding:12px; scroll-snap-align:start; }
+    .ranking-end-spacer { flex:0 0 52px; }
+    .ranking-slide h3 { margin:0 0 8px; color:#176b3a; font-size:16px; }
+    .ranking-empty { margin:8px 0; color:#4f6355; font-size:14px; }
+    .ranking-list { display:grid; gap:6px; }
+    .ranking-row {
+      display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center;
+      gap:8px; padding:7px 9px; border-radius:7px; background:rgba(255,255,255,.8);
+      font-size:14px;
+    }
+    .ranking-place { color:#176b3a; font-weight:700; text-align:center; }
+    .ranking-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ranking-value { color:#173b27; font-weight:700; white-space:nowrap; }
+    .ranking-pagination { display:flex; justify-content:center; gap:6px; margin-top:9px; }
+    .ranking-pagination span { width:6px; height:6px; border-radius:50%; background:rgba(23,107,58,.35); transition:all .2s ease; }
+    .ranking-pagination span.active { width:18px; border-radius:5px; background:#176b3a; }
+
+    .calendar-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 0 8px; }
+    .calendar-toolbar button { width:46px; min-height:42px; margin:0; padding:6px; }
+    #scheduleMonthTitle { margin:0; text-align:center; }
+    .schedule-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+    .calendar-weekday { padding:6px 0; color:#345440; font-size:12px; font-weight:bold; text-align:center; }
+    .calendar-day, .calendar-empty { min-height:54px; }
+    .calendar-day {
+      position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:3px; margin:0; padding:4px; border:1px solid rgba(23,107,58,.18);
+      background:rgba(255,255,255,.72); color:#203b2b; font-size:15px;
+    }
+    .calendar-day.has-events { background:#dff0e3; border-color:#72a982; font-weight:bold; }
+    .calendar-day.selected { outline:3px solid #1976d2; outline-offset:-2px; }
+    .calendar-day.today { box-shadow:inset 0 0 0 2px #176b3a; }
+    .calendar-day-dots { display:flex; gap:3px; min-height:5px; }
+    .calendar-day-dots i { width:5px; height:5px; border-radius:50%; background:#176b3a; }
+    #scheduleDayDetails { margin-top:16px; }
+    .schedule-event { margin-top:9px; padding:12px; border:1px solid rgba(39,91,57,.25); border-radius:8px; background:rgba(255,255,255,.84); }
+    .schedule-event summary { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
+    .schedule-event summary strong { color:#176b3a; }
+    .schedule-status { flex:none; padding:3px 8px; border-radius:999px; background:#edf4ee; color:#345440; font-size:12px; }
+    .schedule-event p { margin:4px 0; font-size:14px; }
+    .schedule-resend-button { width:100%; margin-top:10px; background:#287c74; font-size:14px; }
+    .schedule-resend-status { min-height:1.3em; margin-top:6px !important; color:#345440; font-size:13px !important; }
+    .schedule-result { margin-top:10px; padding:9px; border-radius:7px; background:#f6faf6; }
+    .schedule-result strong { color:#176b3a; }
+
+    .home-ticker { display:flex; align-items:center; gap:10px; min-height:38px; margin:8px 0 14px; padding:7px 10px; overflow:hidden; border:1px solid rgba(255,255,255,.65); border-radius:8px; background:rgba(255,255,255,.42); color:#173b27; font-size:10px; font-weight:600; }
+    .home-ticker.is-live { animation:none; }
+    .home-ticker.is-live { cursor:pointer; }
+    .home-ticker.is-live:focus-visible { outline:3px solid #1976d2; outline-offset:2px; }
+    .home-ticker.is-topics { background:rgba(255,255,255,.42); }
+    .ticker-badge { flex:none; padding:3px 7px; border-radius:4px; background:#176b3a; color:white; font-size:11px; letter-spacing:.04em; }
+    .home-ticker.is-live .ticker-badge { animation:live-badge-flash .8s steps(1,end) infinite; }
+    .home-ticker.is-topics .ticker-badge { background:#cde8f7; color:#21445a; }
+    .ticker-viewport { flex:1; min-width:0; overflow:hidden; }
+    .ticker-track { display:flex; width:max-content; animation:ticker-scroll 30s linear infinite; }
+    .ticker-track.is-topics { animation-duration:10s; }
+    .ticker-track.is-static { animation:none; width:100%; }
+    .ticker-item { flex:none; padding-right:56px; }
+    .ticker-topics-link { flex:none; padding-right:56px; color:#145c32; text-decoration:underline; }
+    .public-live-round { margin:14px 0; padding:14px; border:1px solid rgba(39,91,57,.25); border-radius:10px; background:rgba(255,255,255,.9); }
+    .public-live-round h2 { margin:0 0 6px; font-size:20px; }
+    .public-live-round-meta { margin:0 0 12px; color:#4e5c52; font-size:13px; }
+    .public-live-player-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:10px; }
+    .public-live-player { min-width:0; padding:10px; border:1px solid #d7e2d8; border-radius:8px; background:#fff; }
+    .public-live-player h3 { margin:0 0 4px; color:#176b3a; font-size:16px; }
+    .public-live-player-summary { margin:0 0 8px; color:#3f4e43; font-size:12px; }
+    .public-live-hole-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; text-align:center; }
+    .public-live-hole-table th,.public-live-hole-table td { padding:5px 3px; border-bottom:1px solid #e3e9e4; }
+    .public-live-hole-table th { color:#536057; background:#f3f7f3; }
+    .public-live-hole-table td:first-child { font-weight:700; }
+    .public-live-hole-table small { display:block; color:#176b3a; font-size:9px; }
+    
+    @keyframes live-badge-flash { 0%,49% { background:#176b3a; color:#fff; } 50%,100% { background:#ffdf55; color:#3e2723; } }
+    @keyframes ticker-scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .ticker-track, .home-ticker.is-live .ticker-badge { animation:none; } .home-ticker.is-live .ticker-badge { background:#176b3a; color:#fff; } }
+
+    .user-directory-card { margin-top:10px; padding:14px; border:1px solid rgba(39,91,57,.25); border-radius:9px; background:rgba(255,255,255,.82); }
+    .user-directory-card h3 { margin:0 0 8px; color:#176b3a; }
+    .user-directory-card p { margin:5px 0; font-size:14px; }
+    .user-directory-stats { color:#34483a; line-height:1.6; }
+    .loading-retry { background:#355f83; }
+
+    #chatMemoName, #chatMemoText {
+      display:block;
+      width:100%;
+      margin-top:6px;
+      padding:10px;
+      border:1px solid #aaa;
+      border-radius:6px;
+      background:white;
+      font:inherit;
+      font-size:16px;
+    }
+    #chatMemoName { min-height:46px; }
+    #chatMemoText { min-height:110px; resize:vertical; }
+    .chat-memo-card {
+      margin-top:10px;
+      padding:12px 14px;
+      border:1px solid rgba(39,91,57,.25);
+      border-radius:9px;
+      background:rgba(255,255,255,.88);
+      overflow-wrap:anywhere;
+    }
+    .chat-memo-meta { margin-bottom:6px; color:#55705f; font-size:12px; }
+    .chat-memo-body { margin:0; white-space:pre-wrap; line-height:1.55; }
+
+    #registrationEmail, #registrationName {
+      display:block;
+      width:100%;
+      min-height:46px;
+      margin-top:6px;
+      padding:10px;
+      border:1px solid #aaa;
+      border-radius:6px;
+      background:white;
+      font:inherit;
+      font-size:16px;
+    }
+
+    .user-list {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      background: white;
+    }
+
+    .user-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      font-weight: normal;
+    }
+
+    .user-option input {
+      width: 22px;
+      height: 22px;
+      flex: none;
+    }
+
+    #createMessage, #errorMessage, #finishMessage {
+      overflow-wrap: anywhere;
+    }
+
+    #shareLink, .history-link {
+      display: block;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    #roundInfo {
+      color: #555;
+      margin-top: 4px;
+    }
+
+    #playerSelect {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      background: white;
+      font-size: 16px;
+    }
+
+    .small {
+      color: #555;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .history-item {
+      margin-top: 10px;
+      padding: 14px;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .history-item strong {
+      display: block;
+      font-size: 17px;
+    }
+
+    .history-item p {
+      margin: 6px 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .score-mobile-cards { display:none; }
+    .history-player-card { margin-top:12px; padding:12px; border:1px solid #cbd5cc; border-radius:10px; background:rgba(255,255,255,.96); }
+    .history-player-card h3 { margin:0 0 8px; color:#176b3a; }
+    .history-player-summary { margin:0 0 10px; color:#45534a; font-size:12px; line-height:1.5; white-space:pre-line; }
+    .history-hole-head,
+    .history-hole-row { display:grid; grid-template-columns:.7fr .8fr .8fr .8fr; gap:5px; align-items:center; }
+    .history-hole-head { padding:5px 4px; color:#536057; font-size:11px; font-weight:700; text-align:center; }
+    .history-hole-row { margin-top:4px; padding:7px 4px; border-radius:6px; background:#f4f7f4; text-align:center; font-size:13px; }
+    .history-hole-number { font-weight:700; }
+    .history-hole-result { grid-column:1 / -1; min-height:14px; color:#176b3a; font-size:11px; font-weight:700; text-align:right; }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 14px;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      background: white;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .score-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      white-space: nowrap;
+    }
+
+    .score-table th,
+    .score-table td {
+      padding: 7px 5px;
+      border-right: 1px solid #d5d9d5;
+      border-bottom: 1px solid #d5d9d5;
+      text-align: center;
+    }
+
+    .score-table th {
+      background: #eaf2ec;
+      font-size: 14px;
+    }
+
+    .score-table .hole-head,
+    .score-table .hole-cell {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #f4f6f4;
+    }
+
+    .score-table .hole-head {
+      z-index: 3;
+      min-width: 76px;
+    }
+
+    .score-table .hole-cell { min-width:76px; }
+    .par-input { display:block; width:52px; height:32px; margin:3px auto 0; padding:2px; font-size:13px; }
+    .score-category { display:block; min-height:15px; margin-top:2px; color:#176b3a; font-size:11px; font-weight:700; }
+    .category-total-row th,
+    .category-total-row td { background:#f6faf6; font-weight:700; }
+    .category-summary-cell { min-width:190px; white-space:normal; font-size:12px; line-height:1.5; }
+    .summary-row th,
+    .summary-row td { background:#f7f9f7; font-weight:700; }
+
+    .score-table .player-head { min-width: 138px; }
+    .score-table .type-head { min-width: 69px; font-size: 12px; }
+
+    .score-input {
+      width: 62px;
+      height: 44px;
+      padding: 5px 3px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .score-input:disabled {
+      color: #555;
+      background: #eee;
+    }
+
+    .score-input.save-error {
+      border: 2px solid #b3261e;
+      background: #fff1f0;
+    }
+
+    .total-row th,
+    .total-row td {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      background: #f1f5f2;
+      font-weight: bold;
+    }
+
+    .total-row .hole-cell { z-index: 3; }
+    .route-pair-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .route-pair-fields label { margin-top:10px; }
+    #finishButton { background: #a83232; }
+    .course-difficulty-card {
+      display: none;
+      margin: 10px 0 14px;
+      padding: 12px;
+      border: 1px solid #d5dfd7;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .course-difficulty-card.visible { display: block; }
+    .course-difficulty-stars { color: #d89018; font-size: 24px; letter-spacing: 2px; }
+    .course-difficulty-summary { margin: 4px 0; font-size: 14px; }
+    .course-difficulty-sources { margin: 4px 0 0; font-size: 12px; }
+    .course-difficulty-sources a { margin-right: 10px; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .stat-card {
+      padding: 14px;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .stat-label {
+      display: block;
+      color: #555;
+      font-size: 13px;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 6px;
+      color: #176b3a;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .chart-box {
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      background: white;
+    }
+
+    #analysisChart {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 4px 0 8px;
+      font-size: 13px;
+    }
+
+    .legend-mark {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 5px;
+      border-radius: 50%;
+      vertical-align: -1px;
+    }
+
+    .legend-strokes { background: #176b3a; }
+    .legend-putts { background: #e28a2b; }
+    .legend-average {
+      width: 18px;
+      height: 0;
+      border-top: 2px dashed #356ac3;
+      border-radius: 0;
+      vertical-align: 4px;
+    }
+
+    .analysis-rounds {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      background: white;
+    }
+
+    .analysis-rounds li { margin: 8px 0; }
+    .analysis-round-link { color:#176b3a; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+
+    .analysis-video-background { position:fixed; inset:0; z-index:0; width:100vw; height:100vh; object-fit:cover; object-position:center 58%; opacity:.9; pointer-events:none; }
+    .analysis-video-overlay { position:fixed; inset:0; z-index:0; pointer-events:none; background:rgba(255,255,255,.08); }
+    #appContent.analysis-transparent { background:rgba(255,255,255,.32); }
+    @media (max-width:600px) { #appContent.analysis-transparent { background:rgba(255,255,255,.40); } }
+    .loading-retry { width:auto; min-height:40px; margin-top:8px; }
+    .users-retry { display:none; width:100%; margin-top:8px; }
+
+    .distribution-card { margin:14px 0; padding:14px; border:1px solid #cbd5cc; border-radius:8px; background:rgba(255,255,255,.94); }
+    .distribution-card h3 { margin:0 0 10px; }
+    .distribution-layout { display:flex; align-items:center; gap:18px; }
+    .par-pie { width:156px; height:156px; flex:none; border-radius:50%; background:#edf1ed; }
+    .distribution-legend { flex:1; min-width:0; margin:0; padding:0; list-style:none; }
+    .distribution-legend li { display:flex; align-items:center; gap:7px; margin:7px 0; font-size:13px; }
+    .distribution-color { width:12px; height:12px; flex:none; border-radius:3px; }
+    .distribution-hole-count { margin:8px 0 0; color:#555; font-size:12px; }
+    @media (max-width:600px) {
+      #scoreSection.is-ended .table-scroll { display:none; }
+      #scoreSection.is-ended .score-mobile-cards { display:block; }
+      .history-player-card { padding:10px; }
+      .history-hole-row { grid-template-columns:.65fr .75fr .75fr .75fr; font-size:12px; }
+      .distribution-layout { align-items:flex-start; gap:12px; }
+      .par-pie { width:124px; height:124px; }
+      .distribution-legend li { gap:5px; font-size:12px; }
+    }
+
+    #swingPlayerSelect, #swingCameraAngle, #swingVideo {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 6px;
+      padding: 10px;
+      border: 1px solid #aaa;
+      border-radius: 6px;
+      background: white;
+      font-size: 16px;
+    }
+
+    .consent-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: normal;
+      line-height: 1.5;
+    }
+
+    .consent-option input {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+    }
+
+    .swing-result {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid #cbd5cc;
+      border-radius: 8px;
+      background: rgba(255,255,255,.9);
+    }
+
+    #swingResultText { white-space: pre-wrap; line-height: 1.7; }
+
+    @media (min-width: 600px) {
+      body { padding: 24px; }
+      button { width: auto; }
+      #createButton, #joinButton, #finishButton { width: 100%; }
+      .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+
+<body>
+  <video class="golf-video-background" muted loop playsinline
+         preload="none" aria-hidden="true" tabindex="-1" hidden>
+    <source src="https://www.pexels.com/download/video/18138326/"
+            type="video/mp4">
+  </video>
+  <div class="golf-video-overlay" aria-hidden="true" hidden></div>
+  <video id="historyVideoBackground" class="history-video-background" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" hidden>
+    <source src="https://www.pexels.com/download/video/36274478/" type="video/mp4">
+  </video>
+  <div id="historyVideoOverlay" class="history-video-overlay" aria-hidden="true" hidden></div>
+  <video id="analysisVideoBackground" class="analysis-video-background" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" hidden>
+    <source src="https://www.pexels.com/download/video/6573579/" type="video/mp4">
+  </video>
+  <div id="analysisVideoOverlay" class="analysis-video-overlay" aria-hidden="true" hidden></div>
+  <div id="globalLoadingOverlay" hidden role="status" aria-live="polite">
+    <div class="global-loading-card"><div id="loadingMascotMount" aria-hidden="true"></div><span id="globalLoadingText">読み込み中…</span></div>
+  </div>
+  <main id="appContent" data-app-url="">
+  <div class="brand-lockup">
+    <h1 id="brandTitle" aria-label="MYGOLF"><span class="logo-letter-blue" style="color:#1976d2 !important">M</span><span class="logo-letter-green">Y</span><span class="logo-letter-blue">G</span><span class="logo-letter-green">O</span><span class="logo-letter-green">L</span><span class="logo-letter-blue">F</span></h1>
+    <svg class="golf-mascot" viewBox="0 0 100 88" role="img" aria-label="ゴルフクラブを振るキャラクター">
+      <ellipse cx="48" cy="82" rx="25" ry="4" fill="rgba(20,60,35,.18)"/>
+      <path d="M77 76 L80 69 L83 76 Z" fill="#d6ad57"/>
+      <g class="mascot-body">
+        <path d="M35 49 Q48 42 62 50 L67 70 Q51 78 31 70 Z" fill="#38a45b" stroke="#176b3a" stroke-width="2"/>
+        <circle cx="48" cy="34" r="14" fill="#c9efa7" stroke="#176b3a" stroke-width="2"/>
+        <path d="M34 31 Q36 17 51 18 Q62 19 64 30 Q51 26 34 31Z" fill="#1976d2" stroke="#145b9f" stroke-width="2"/>
+        <path d="M48 20 Q48 14 54 14 Q60 14 60 20" fill="none" stroke="#1976d2" stroke-width="3"/>
+        <circle cx="43" cy="35" r="1.8" fill="#173b27"/><circle cx="54" cy="35" r="1.8" fill="#173b27"/>
+        <path d="M44 41 Q49 45 54 41" fill="none" stroke="#173b27" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M37 71 L34 79 M59 71 L63 79" stroke="#176b3a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M60 51 L68 57" stroke="#c9efa7" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g class="mascot-club">
+        <path d="M58 49 L79 73" stroke="#5b6670" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M76 72 Q82 70 86 75 L82 78 Q78 77 76 72Z" fill="#355f83"/>
+      </g>
+      <circle class="mascot-ball" cx="78" cy="73" r="3.4" fill="white" stroke="#7a8790" stroke-width="1"/>
+    </svg>
+    <button id="scheduleIconButton" class="schedule-icon-button" type="button" aria-label="ラウンドスケジュール"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg></button>
+  </div>
+
+  <section id="menuSection" hidden>
+    <div id="homeTicker" class="home-ticker" aria-live="polite">
+      <span id="homeTickerBadge" class="ticker-badge">LIVE</span>
+      <div class="ticker-viewport"><div id="homeTickerTrack" class="ticker-track is-static">ラウンド情報を読み込み中…</div></div>
+    </div>
+    <div class="menu-screen">
+      <button id="menuRoundButton" type="button">Round開始/予定</button>
+      <button id="menuAnalysisButton" type="button">Score分析</button>
+      <button id="menuHistoryButton" type="button">Round履歴</button>
+      <button id="menuChatButton" type="button">Chatメモ</button>
+      <button id="menuUsersButton" type="button">Userリスト</button>
+      <button id="menuSwingButton" type="button">Swing AI分析(開発中)</button>
+      <button id="menuRegistrationInviteButton" type="button">招待Mail</button>
+      <a id="menuCourseSearchButton" href="https://golf-plat.com/courses?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">ゴルフ場検索</a>
+    </div>
+    <div class="home-rankings">
+      <h2>Score Rankings</h2>
+      <div id="rankingStrip" class="ranking-strip" tabindex="0" aria-label="スコアランキング一覧">
+        <section class="ranking-slide" aria-label="ベストスコアランキング">
+          <h3>Best Score</h3><div id="bestRanking" class="ranking-list"><p class="ranking-empty">Loading...</p></div>
+        </section>
+        <section class="ranking-slide" aria-label="平均スコアランキング">
+          <h3>Average Score</h3><div id="averageRanking" class="ranking-list"><p class="ranking-empty">Loading...</p></div>
+        </section>
+        <section class="ranking-slide" aria-label="平均パット数ランキング">
+          <h3>Average Putts</h3><div id="puttsRanking" class="ranking-list"><p class="ranking-empty">Loading...</p></div>
+        </section>
+        <div class="ranking-end-spacer" aria-hidden="true"></div>
+      </div>
+      <div class="ranking-pagination" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <section id="scheduleSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>Round Schedule</h2>
+    <div class="calendar-toolbar">
+      <button id="schedulePreviousMonth" type="button" aria-label="前の月">‹</button>
+      <h3 id="scheduleMonthTitle"></h3>
+      <button id="scheduleNextMonth" type="button" aria-label="次の月">›</button>
+    </div>
+    <div id="scheduleCalendar" class="schedule-calendar"></div>
+    <div id="scheduleDayDetails" aria-live="polite"></div>
+  </section>
+
+  <section id="usersSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>ユーザーリスト</h2>
+        <div id="userDirectoryList">ユーザー情報を読み込んでいます…</div>
+  </section>
+
+  <section id="chatSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>Chatメモ</h2>
+        <form id="chatMemoForm">
+      <label for="chatMemoName">投稿者名</label>
+      <input id="chatMemoName" maxlength="40" required>
+      <label for="chatMemoText">メモ</label>
+      <textarea id="chatMemoText" maxlength="500" required></textarea>
+      <button id="chatMemoSubmit" type="submit">メモを投稿</button>
+    </form>
+    <p id="chatMemoStatus" class="small" role="status"></p>
+    <div id="chatMemoList">メモを読み込んでいます…</div>
+  </section>
+
+  <section id="registrationInviteSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>アプリ登録Mail</h2>
+        <form id="registrationInviteForm">
+      <label for="registrationEmail">宛先メールアドレス</label>
+      <input id="registrationEmail" type="email" required autocomplete="email">
+      <button id="registrationInviteSubmit" type="submit">登録メールを送信</button>
+    </form>
+    <p id="registrationInviteStatus" class="small" role="status"></p>
+  </section>
+
+  <section id="registerSection" hidden>
+    <h2>MY GOLF ユーザー登録</h2>
+        <form id="registerForm" hidden>
+      <label for="registrationName">ユーザー名</label>
+      <input id="registrationName" maxlength="40" required autocomplete="name">
+      <button id="registerSubmit" type="submit">登録する</button>
+    </form>
+    <p id="registerStatus" class="small" role="status">招待を確認しています…</p>
+    <button id="registerHomeButton" class="back-button" type="button" hidden>ホームへ戻る</button>
+  </section>
+
+  <section id="createSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>Round開始/予定</h2>
+    
+    <form id="createForm">
+      <label for="courseName">ゴルフ場名</label>
+      <input id="courseName" required>
+      <div id="courseDifficultyCard" class="course-difficulty-card" aria-live="polite"></div>
+
+      <label for="courseRouteSelect">コースの組み合わせ</label>
+      <select id="courseRouteSelect">
+        <option value="">OUT → IN、東 → 西など</option>
+      </select>
+      <div class="route-pair-fields">
+        <div>
+          <label for="frontCourse">前半コース</label>
+          <input id="frontCourse" maxlength="30" placeholder="OUT / 東 / A">
+        </div>
+        <div>
+          <label for="backCourse">後半コース</label>
+          <input id="backCourse" maxlength="30" placeholder="IN / 西 / B">
+        </div>
+      </div>
+
+      <label for="roundDate">ラウンド日</label>
+      <input id="roundDate" type="date" required>
+
+      <label>参加者を選択</label>
+      <div id="userChoices" class="user-list">登録者を読み込んでいます…</div>
+
+      <button id="createButton" type="submit">
+        作成してメール送信
+      </button>
+    </form>
+
+    <p id="createMessage" role="status"></p>
+    <a id="shareLink" target="_top"></a>
+  </section>
+
+  <section id="analysisSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>スコア分析</h2>
+    
+    <select id="analysisUserSelect" aria-label="ユーザーを選択してください">
+      <option value="">登録ユーザーを読み込んでいます…</option>
+    </select>
+    <button id="analysisUsersRetry" class="users-retry" type="button">ユーザーを再読み込み</button>
+
+    <div id="analysisResults" hidden>
+      <div id="statGrid" class="stat-grid"></div>
+
+      <section class="distribution-card" aria-labelledby="scoreDistributionTitle">
+        <h3 id="scoreDistributionTitle">Par別ホール割合</h3>
+        <div class="distribution-layout">
+          <div id="scoreDistributionPie" class="par-pie" role="img" aria-label="Par別スコアの円グラフ"></div>
+          <ul id="scoreDistributionLegend" class="distribution-legend"></ul>
+        </div>
+        <p id="scoreDistributionCount" class="distribution-hole-count"></p>
+      </section>
+
+      <div class="chart-box">
+        <div class="chart-legend">
+          <span><i class="legend-mark legend-strokes"></i>打数合計</span>
+          <span><i class="legend-mark legend-putts"></i>パット数（打数の内訳）</span>
+          <span><i class="legend-mark legend-average"></i>平均打数</span>
+        </div>
+                <svg id="analysisChart" viewBox="0 0 720 320"
+             role="img" aria-label="ラウンド日ごとの打数とパット数の推移グラフ"></svg>
+        <p id="chartMessage" class="small"></p>
+      </div>
+
+      <div class="analysis-rounds">
+        <strong>集計したラウンド</strong>
+        <ul id="analysisRoundList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="swingSection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>Swing AI分析(開発中)</h2>
+    
+    <form id="swingForm">
+      <label for="swingPlayerSelect">分析するユーザー</label>
+      <select id="swingPlayerSelect" name="swingPlayerId" required>
+        <option value="">登録ユーザーを読み込んでいます…</option>
+      </select>
+      <button id="swingUsersRetry" class="users-retry" type="button">ユーザーを再読み込み</button>
+
+      <label for="swingCameraAngle">撮影方向</label>
+      <select id="swingCameraAngle" name="cameraAngle" required>
+        <option value="正面">正面</option>
+        <option value="後方">後方（飛球線後方）</option>
+        <option value="斜め前">斜め前</option>
+        <option value="斜め後方">斜め後方</option>
+      </select>
+
+      <label for="swingVideo">スイング動画</label>
+      <input id="swingVideo" name="swingVideo" type="file"
+             accept="video/mp4,video/quicktime,video/webm,video/x-msvideo" required>
+      
+      <label class="consent-option">
+        <input id="swingConsent" name="consent" type="checkbox" value="yes" required>
+        動画をGoogle Gemini APIへ送信して解析することに同意します。
+      </label>
+      
+      <button id="swingAnalyzeButton" type="submit">動画をAI分析する</button>
+    </form>
+    <p id="swingStatus" role="status"></p>
+    <article id="swingResult" class="swing-result" hidden>
+      <h3>分析結果</h3>
+      <div id="swingResultText"></div>
+    </article>
+  </section>
+
+  <section id="historySection" hidden>
+    <button class="back-button" type="button" data-back-menu>ホームへ戻る</button>
+    <h2>ラウンド履歴</h2>
+        <div id="historyList">履歴を読み込んでいます…</div>
+  </section>
+
+  <section id="roundSection" hidden>
+    <button id="roundHomeButton" class="back-button" type="button">
+      ホームへ戻る
+    </button>
+
+    <h2 id="roundTitle"></h2>
+    <p id="roundInfo"></p>
+    <p id="plannedRoundMessage" class="small" hidden></p>
+
+    <div id="joinSection" hidden>
+      <select id="playerSelect"></select>
+      <button id="joinButton" type="button">この名前で参加</button>
+    </div>
+
+    <div id="scoreSection" hidden>
+      <p id="joinedAs" class="small"></p>
+
+      <div id="scoreTable" class="table-scroll"></div>
+      <div id="scoreMobileCards" class="score-mobile-cards"></div>
+
+      <button id="finishButton" type="button">
+        ラウンド終了・結果をメール送信
+      </button>
+      <p id="finishMessage" role="status"></p>
+    </div>
+  </section>
+
+  <section id="publicLiveSection" hidden>
+    <button id="publicLiveHomeButton" class="back-button" type="button">ホームへ戻る</button>
+    <h2>開催中ラウンドのスコア</h2>
+    <div id="publicLiveContent" aria-live="polite">読み込み中…</div>
+  </section>
+
+  <p id="errorMessage" role="alert"></p>
+
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function createGasScriptRunner(successHandler, failureHandler) {
+      return new Proxy({}, {
+        get: function(_target, name) {
+          if (name === 'withSuccessHandler') {
+            return function(handler) {
+              return createGasScriptRunner(handler, failureHandler);
+            };
+          }
+          if (name === 'withFailureHandler') {
+            return function(handler) {
+              return createGasScriptRunner(successHandler, handler);
+            };
+          }
+          if (name === 'withUserObject') {
+            return function() {
+              return createGasScriptRunner(successHandler, failureHandler);
+            };
+          }
+          if (name === 'then' || name === 'toJSON') return undefined;
+          return function() {
+            invokeGasApi(String(name), Array.from(arguments),
+              successHandler, failureHandler);
+          };
+        }
+      });
+    }
+
+    const pendingGasApiCalls = new Map();
+    function receiveGasApiResponse(event) {
+      const message = event.data;
+      if (!message || message.myGolfApi !== true) return;
+      const pending = pendingGasApiCalls.get(String(message.id));
+      if (!pending) return;
+      pendingGasApiCalls.delete(String(message.id));
+      clearTimeout(pending.timeoutId);
+      pending.form.remove();
+      pending.frame.remove();
+      if (message.ok) {
+        if (pending.successHandler) pending.successHandler(message.value);
+      } else if (pending.failureHandler) {
+        pending.failureHandler(new Error(message.error || 'GAS APIエラー'));
+      } else {
+        console.error(message.error || 'GAS APIエラー');
+      }
+    }
+    window.addEventListener('message', receiveGasApiResponse);
+
+    function invokeGasApi(method, args, successHandler, failureHandler) {
+      const config = window.MY_GOLF_CONFIG || {};
+      const endpoint = String(config.gasExecUrl || '').trim();
+      if (!endpoint || endpoint.indexOf('PASTE_') === 0) {
+        const error = new Error('config.jsにGASのウェブアプリURLを設定してください。');
+        if (failureHandler) failureHandler(error);
+        else console.error(error.message);
+        return;
+      }
+      const startRequest = function(serializedArgs) {
+        const id = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : Date.now() + '-' + Math.random().toString(36).slice(2);
+        const frame = document.createElement('iframe');
+        frame.name = 'myGolfApi_' + id.replace(/[^a-zA-Z0-9_-]/g, '');
+        frame.hidden = true;
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = endpoint;
+        form.target = frame.name;
+        form.enctype = 'application/x-www-form-urlencoded';
+        form.hidden = true;
+        const payload = document.createElement('input');
+        payload.type = 'hidden';
+        payload.name = 'payload';
+        payload.value = JSON.stringify({ id: id, method: method, args: serializedArgs });
+        form.appendChild(payload);
+        document.body.append(frame, form);
+        const timeoutId = window.setTimeout(function() {
+          if (!pendingGasApiCalls.has(id)) return;
+          pendingGasApiCalls.delete(id);
+          form.remove();
+          frame.remove();
+          if (failureHandler) failureHandler(new Error('サーバー応答がありません。時間をおいて再試行してください。'));
+        }, method === 'analyzeSwingVideo' ? 180000 : 45000);
+        pendingGasApiCalls.set(id, {
+          frame: frame,
+          form: form,
+          timeoutId: timeoutId,
+          successHandler: successHandler,
+          failureHandler: failureHandler
+        });
+        form.submit();
+      };
+
+      if (method !== 'analyzeSwingVideo' || !args[0] || !args[0].elements) {
+        startRequest(args);
+        return;
+      }
+      const formElement = args[0];
+      const formValues = {};
+      new FormData(formElement).forEach(function(value, key) {
+        if (!(value instanceof File)) formValues[key] = String(value);
+      });
+      const fileInput = formElement.querySelector('input[type="file"]');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        startRequest([formValues]);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function() {
+        const dataUrl = String(reader.result || '');
+        formValues.videoFile = {
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64: dataUrl.split(',')[1] || ''
+        };
+        startRequest([formValues]);
+      };
+      reader.onerror = function() {
+        if (failureHandler) failureHandler(new Error('動画ファイルを読み込めませんでした。'));
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+    window.google.script.run = createGasScriptRunner(null, null);
+    window.google.script.url = {
+      getLocation: function(callback) {
+        const params = new URLSearchParams(window.location.search);
+        const parameter = {};
+        params.forEach(function(value, key) { parameter[key] = value; });
+        callback({ parameter: parameter });
+      }
+    };
+    document.getElementById('appContent').dataset.appUrl =
+      (window.MY_GOLF_CONFIG && window.MY_GOLF_CONFIG.githubPagesUrl) ||
+      new URL('.', window.location.href).href;
+
+    let roundId = '';
+    let shareKey = '';
+    let registrationToken = '';
+    let roundData = null;
+    let selectedPlayerId = '';
+    let pendingScoreSaves = 0;
+    let pollingPaused = false;
+    let finishingRound = false;
+    let scoreSaveQueue = Promise.resolve();
+    let roundRefreshTimer = null;
+    let totalCellRefs = {};
+    let registeredUsersLoading = false;
+    let registeredUsersLoaded = false;
+    let registeredUsersRequestToken = 0;
+    let userDirectoryRequestToken = 0;
+    let homeTickerTimer = null;
+    let homeDashboardLoading = false;
+    let homeDashboardRequestToken = 0;
+    let selectedHomeTopicForSession = null;
+    let publicLiveRefreshTimer = null;
+    let publicLiveLoading = false;
+    let publicLiveRequestToken = 0;
+    let homeRankingTimer = null;
+    let activeLoadingRequests = new Set();
+    let loadingRequestSequence = 0;
+    const loadingRequestKeys = new Map();
+    const settledLoadingKeys = new Set();
+    const scheduleDataCache = new Map();
+    const analyticsDataCache = new Map();
+    let userDirectoryLoaded = false;
+    let roundHistoryLoaded = false;
+    let loadingOverlayTimer = null;
+    let currentPageName = '';
+    let chatMemoTimer = null;
+    const scheduleNow = new Date();
+    let scheduleYear = scheduleNow.getFullYear();
+    let scheduleMonth = scheduleNow.getMonth() + 1;
+    let selectedScheduleDay = '';
+    let scheduleEventsByDay = {};
+    let scheduleLoadVersion = 0;
+    let chatMemoLoading = false;
+    let chatMemoRequestToken = 0;
+    let courseRouteRequestToken = 0;
+    let courseRouteLoadTimer = null;
+    let courseRouteLookupName = '';
+    let courseDifficultyRequestToken = 0;
+    let courseDifficultyTimer = null;
+
+    const scheduledScoreInputs = new Map();
+    const scheduledScoreTimers = new Map();
+
+    const menuSection = document.getElementById('menuSection');
+    const createSection = document.getElementById('createSection');
+    const analysisSection = document.getElementById('analysisSection');
+    const swingSection = document.getElementById('swingSection');
+    const historySection = document.getElementById('historySection');
+    const usersSection = document.getElementById('usersSection');
+    const chatSection = document.getElementById('chatSection');
+    const registrationInviteSection = document.getElementById('registrationInviteSection');
+    const registerSection = document.getElementById('registerSection');
+    const scheduleSection = document.getElementById('scheduleSection');
+    const roundSection = document.getElementById('roundSection');
+    const publicLiveSection = document.getElementById('publicLiveSection');
+    const liveTickerElement = document.getElementById('homeTicker');
+    const golfVideoBackground = document.querySelector('.golf-video-background');
+    const golfVideoOverlay = document.querySelector('.golf-video-overlay');
+    const historyVideoBackground = document.getElementById('historyVideoBackground');
+    const historyVideoOverlay = document.getElementById('historyVideoOverlay');
+    const analysisVideoBackground = document.getElementById('analysisVideoBackground');
+    const analysisVideoOverlay = document.getElementById('analysisVideoOverlay');
+    const errorMessage = document.getElementById('errorMessage');
+
+    const loadingOverlay = document.getElementById('globalLoadingOverlay');
+    const loadingText = document.getElementById('globalLoadingText');
+    const loadingMascotMount = document.getElementById('loadingMascotMount');
+    const headerMascot = document.querySelector('.brand-lockup .golf-mascot');
+    if (headerMascot) {
+      const loadingMascot = headerMascot.cloneNode(true);
+      loadingMascot.removeAttribute('role');
+      loadingMascot.removeAttribute('aria-label');
+      loadingMascotMount.appendChild(loadingMascot);
+    }
+
+    function beginLoading(message, cacheKey) {
+      if (cacheKey && settledLoadingKeys.has(cacheKey)) return null;
+      const loadingId = ++loadingRequestSequence;
+      activeLoadingRequests.add(loadingId);
+      loadingRequestKeys.set(loadingId, cacheKey || '');
+      loadingText.textContent = '読み込み中…';
+      if (loadingOverlayTimer) clearTimeout(loadingOverlayTimer);
+      loadingOverlayTimer = window.setTimeout(function() {
+        if (activeLoadingRequests.size > 0) loadingOverlay.hidden = false;
+      }, 180);
+      return loadingId;
+    }
+
+    function endLoading(loadingId) {
+      if (loadingId === null || loadingId === undefined ||
+          !activeLoadingRequests.delete(loadingId)) return;
+      const cacheKey = loadingRequestKeys.get(loadingId);
+      loadingRequestKeys.delete(loadingId);
+      if (cacheKey) settledLoadingKeys.add(cacheKey);
+      if (activeLoadingRequests.size > 0) return;
+      if (loadingOverlayTimer) {
+        clearTimeout(loadingOverlayTimer);
+        loadingOverlayTimer = null;
+      }
+      loadingOverlay.hidden = true;
+    }
+
+    function setHomeVideoVisibility(isHome) {
+      golfVideoBackground.hidden = !isHome;
+      golfVideoOverlay.hidden = !isHome;
+      if (!isHome) golfVideoBackground.pause();
+    }
+
+    function setHistoryVideoVisibility(isHistory) {
+      historyVideoBackground.hidden = !isHistory;
+      historyVideoOverlay.hidden = !isHistory;
+      if (!isHistory) historyVideoBackground.pause();
+    }
+
+    function scheduleBackgroundVideo(pageName) {
+      const video = pageName === 'menu'
+        ? golfVideoBackground
+        : pageName === 'history'
+          ? historyVideoBackground
+          : pageName === 'analysis'
+            ? analysisVideoBackground
+            : null;
+      if (!video || video.hidden) return;
+      const playRequest = video.play();
+      if (playRequest && typeof playRequest.catch === 'function') {
+        playRequest.catch(function() {});
+      }
+    }
+
+    function showError(error) {
+      errorMessage.textContent =
+        error && error.message ? error.message : String(error);
+    }
+
+    function showPage(pageName) {
+      currentPageName = pageName;
+      if (publicLiveRefreshTimer) {
+        clearInterval(publicLiveRefreshTimer);
+        publicLiveRefreshTimer = null;
+      }
+      setHomeVideoVisibility(pageName === 'menu');
+      setHistoryVideoVisibility(pageName === 'history');
+      const isAnalysisPage = pageName === 'analysis';
+      analysisVideoBackground.hidden = !isAnalysisPage;
+      analysisVideoOverlay.hidden = !isAnalysisPage;
+      scheduleBackgroundVideo(pageName);
+      document.getElementById('appContent').classList.toggle(
+        'home-transparent', pageName === 'menu'
+      );
+      document.getElementById('appContent').classList.toggle(
+        'analysis-transparent', isAnalysisPage
+      );
+      document.getElementById('appContent').classList.toggle(
+        'history-transparent', pageName === 'history'
+      );
+      menuSection.hidden = pageName !== 'menu';
+      createSection.hidden = pageName !== 'create';
+      analysisSection.hidden = pageName !== 'analysis';
+      swingSection.hidden = pageName !== 'swing';
+      historySection.hidden = pageName !== 'history';
+      usersSection.hidden = pageName !== 'users';
+      chatSection.hidden = pageName !== 'chat';
+      registrationInviteSection.hidden = pageName !== 'registrationInvite';
+      registerSection.hidden = pageName !== 'register';
+      scheduleSection.hidden = pageName !== 'schedule';
+      publicLiveSection.hidden = pageName !== 'publicLive';
+      roundSection.hidden = true;
+      if (pageName === 'analysis') {
+        if (analysisVideoBackground.ended) analysisVideoBackground.currentTime = 0;
+      } else {
+        analysisVideoBackground.pause();
+      }
+      errorMessage.textContent = '';
+
+      if (homeTickerTimer) {
+        clearInterval(homeTickerTimer);
+        homeTickerTimer = null;
+      }
+      if (homeRankingTimer) {
+        clearInterval(homeRankingTimer);
+        homeRankingTimer = null;
+      }
+      if (chatMemoTimer) {
+        clearInterval(chatMemoTimer);
+        chatMemoTimer = null;
+      }
+
+      if (pageName === 'menu') {
+        loadHomeDashboard(true);
+        homeTickerTimer = window.setInterval(function() { loadHomeDashboard(false); }, 30000);
+      }
+
+      if (pageName === 'publicLive') {
+        loadPublicLiveRounds(true);
+        publicLiveRefreshTimer = window.setInterval(function() {
+          loadPublicLiveRounds(false);
+        }, 5000);
+      }
+
+      if (pageName === 'create') {
+        loadRegisteredUsers();
+        const courseName = document.getElementById('courseName').value.trim();
+        if (courseName) loadSavedCourseRoutes(courseName);
+      }
+
+      if (pageName === 'history') {
+        loadRoundHistory();
+      }
+
+      if (pageName === 'users') {
+        loadUserDirectory();
+      }
+
+      if (pageName === 'chat') {
+        loadChatMemos(true);
+        chatMemoTimer = window.setInterval(function() { loadChatMemos(false); }, 15000);
+      }
+
+      if (pageName === 'schedule') {
+        loadRoundSchedule();
+      }
+
+      if (pageName === 'register' && registrationToken) {
+        loadRegistrationInvite(registrationToken);
+      }
+
+      if (pageName === 'analysis') {
+        if (!registeredUsersLoaded) loadRegisteredUsers();
+        const userId = document.getElementById('analysisUserSelect').value;
+        if (userId) loadAnalytics(userId);
+      }
+
+      if (pageName === 'swing' && !registeredUsersLoaded) {
+        loadRegisteredUsers();
+      }
+
+    }
+
+    function hasUnsavedScoreInputs() {
+      if (pendingScoreSaves > 0 || scheduledScoreInputs.size > 0) {
+        return true;
+      }
+
+      return Array.from(document.querySelectorAll('.score-input')).some(input =>
+        input.dataset.dirty === 'true' ||
+        input.dataset.saveQueued === 'true' ||
+        input.classList.contains('save-error')
+      );
+    }
+
+    function isScoreInputFocused() {
+      const active = document.activeElement;
+      return Boolean(active && active.classList &&
+        active.classList.contains('score-input'));
+    }
+
+    function canRefreshRound() {
+      return !pollingPaused &&
+        !finishingRound &&
+        !hasUnsavedScoreInputs() &&
+        !isScoreInputFocused();
+    }
+
+    function schedulePollingResume() {
+      window.setTimeout(function() {
+        if (canRefreshRound()) {
+          pollingPaused = false;
+          loadRound(true);
+        }
+      }, 1200);
+    }
+
+    function updateFinishButtonState() {
+      const button = document.getElementById('finishButton');
+      const message = document.getElementById('finishMessage');
+
+      if (!button || !roundData) return;
+
+      const roundEnded = roundData.round.status === '終了';
+      const hasSaveError = document.querySelector('.score-input.save-error');
+
+      if (roundEnded) {
+        button.hidden = true;
+        button.disabled = true;
+        return;
+      }
+
+      button.hidden = false;
+
+      if (finishingRound) {
+        button.disabled = true;
+        button.textContent = '終了処理中…';
+        return;
+      }
+
+      if (hasSaveError) {
+        button.disabled = true;
+        button.textContent = '保存を確認してください';
+        message.textContent =
+          '保存に失敗した入力があります。赤い欄を再入力して、保存完了を確認してください。';
+        return;
+      }
+
+      if (hasUnsavedScoreInputs()) {
+        button.disabled = true;
+        button.textContent = '同期中…';
+        message.textContent =
+          '入力したスコアを保存しています。完了までお待ちください。';
+        return;
+      }
+
+      button.disabled = false;
+      button.textContent = 'ラウンド終了・結果をメール送信';
+
+      if (message.textContent.indexOf('入力したスコアを保存しています') === 0) {
+        message.textContent = '';
+      }
+    }
+
+    function loadSavedCourseRoutes(courseName) {
+      const name = String(courseName || '').trim();
+      const select = document.getElementById('courseRouteSelect');
+      const requestToken = ++courseRouteRequestToken;
+      select.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '保存済みの組み合わせを選択';
+      select.appendChild(placeholder);
+      if (!name) {
+        placeholder.textContent = 'OUT → IN、東 → 西など';
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(routes) {
+          if (requestToken !== courseRouteRequestToken) return;
+          const savedRoutes = Array.isArray(routes) ? routes : [];
+          select.replaceChildren();
+          const firstOption = document.createElement('option');
+          firstOption.value = '';
+          firstOption.textContent = savedRoutes.length
+            ? '保存済みの組み合わせを選択'
+            : '保存済みなし（コース名を入力）';
+          select.appendChild(firstOption);
+
+          savedRoutes.forEach(function(route, index) {
+            const option = document.createElement('option');
+            option.value = String(index);
+            option.textContent = (route.frontCourse || '前半未指定') +
+              ' → ' + (route.backCourse || '後半未指定');
+            select.appendChild(option);
+          });
+
+          if (savedRoutes.length === 1) {
+            select.value = '0';
+            document.getElementById('frontCourse').value = savedRoutes[0].frontCourse;
+            document.getElementById('backCourse').value = savedRoutes[0].backCourse;
+          }
+
+          select.dataset.routes = JSON.stringify(savedRoutes);
+        })
+        .withFailureHandler(function() {
+          if (requestToken !== courseRouteRequestToken) return;
+          placeholder.textContent = '組み合わせを読み込めません。手入力できます';
+        })
+        .getSavedCourseRoutes(name);
+    }
+
+    function requestCourseDifficulty(courseName) {
+      const name = String(courseName || '').trim();
+      const card = document.getElementById('courseDifficultyCard');
+      const token = ++courseDifficultyRequestToken;
+      card.replaceChildren();
+      card.classList.remove('visible');
+      if (name.length < 3) return;
+
+      const loading = document.createElement('span');
+      loading.textContent = 'AIがコース情報を検索しています…';
+      card.appendChild(loading);
+      card.classList.add('visible');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (token !== courseDifficultyRequestToken) return;
+          card.replaceChildren();
+          if (!result || !result.found) {
+            card.textContent = '外部情報からコースを特定できませんでした';
+            return;
+          }
+
+          const title = document.createElement('strong');
+          title.textContent = result.courseName + '　難易度';
+          const stars = document.createElement('div');
+          stars.className = 'course-difficulty-stars';
+          stars.textContent = '★'.repeat(result.stars) + '☆'.repeat(5 - result.stars);
+          stars.setAttribute('aria-label', '難易度 ' + result.stars + ' / 5');
+          const summary = document.createElement('p');
+          summary.className = 'course-difficulty-summary';
+          summary.textContent = result.summary || result.basis || '';
+          card.append(title, stars, summary);
+
+          if (Array.isArray(result.sources) && result.sources.length) {
+            const sourceList = document.createElement('p');
+            sourceList.className = 'course-difficulty-sources';
+            result.sources.forEach(function(source) {
+              const link = document.createElement('a');
+              link.href = source.url;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = source.title || '参照元';
+              sourceList.appendChild(link);
+            });
+            card.appendChild(sourceList);
+          }
+        })
+        .withFailureHandler(function(error) {
+          if (token !== courseDifficultyRequestToken) return;
+          card.textContent = error && error.message
+            ? error.message
+            : 'コース評価を読み込めませんでした';
+        })
+        .evaluateGolfCourseDifficulty(name);
+    }
+
+    function loadRegisteredUsers(forceReload) {
+      if (registeredUsersLoading) return;
+      if (registeredUsersLoaded && !forceReload) return;
+
+      registeredUsersLoading = true;
+      const loadingId = beginLoading('読み込み中…', 'registered-users');
+      const requestToken = ++registeredUsersRequestToken;
+      const container = document.getElementById('userChoices');
+      container.textContent = '登録者を読み込んでいます…';
+      window.setTimeout(function() {
+        if (requestToken !== registeredUsersRequestToken ||
+            !registeredUsersLoading) return;
+        registeredUsersLoading = false;
+        registeredUsersLoaded = false;
+        registeredUsersRequestToken++;
+        endLoading(loadingId);
+        showRegisteredUsersLoadError('読み込みに時間がかかっています。通信状況を確認して再読み込みしてください。');
+      }, 15000);
+
+      google.script.run
+        .withSuccessHandler(function(users) {
+          if (requestToken !== registeredUsersRequestToken) return;
+          registeredUsersLoading = false;
+          registeredUsersLoaded = true;
+          endLoading(loadingId);
+          const container = document.getElementById('userChoices');
+          container.replaceChildren();
+          document.getElementById('analysisUsersRetry').style.display = 'none';
+          document.getElementById('swingUsersRetry').style.display = 'none';
+
+          const analysisSelect = document.getElementById('analysisUserSelect');
+          const swingSelect = document.getElementById('swingPlayerSelect');
+          analysisSelect.replaceChildren();
+          swingSelect.replaceChildren();
+
+          if (!users.length) {
+            container.textContent =
+              '登録ユーザーがいません。Usersシートに名前・メールアドレス・TRUEを登録してください。';
+
+            const emptyOption = document.createElement('option');
+            emptyOption.value = '';
+            emptyOption.textContent = '登録ユーザーがいません';
+            analysisSelect.appendChild(emptyOption);
+            const emptySwingOption = document.createElement('option');
+            emptySwingOption.value = '';
+            emptySwingOption.textContent = '登録ユーザーがいません';
+            swingSelect.appendChild(emptySwingOption);
+            return;
+          }
+
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = 'ユーザーを選択してください';
+          analysisSelect.appendChild(placeholder);
+
+          const swingPlaceholder = document.createElement('option');
+          swingPlaceholder.value = '';
+          swingPlaceholder.textContent = 'ユーザーを選択してください';
+          swingSelect.appendChild(swingPlaceholder);
+
+          users.forEach(function(user) {
+            const label = document.createElement('label');
+            label.className = 'user-option';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.name = 'userId';
+            checkbox.value = user.id;
+
+            const text = document.createElement('span');
+            text.textContent = user.name;
+
+            label.append(checkbox, text);
+            container.appendChild(label);
+
+            const option = document.createElement('option');
+            option.value = user.id;
+            option.textContent = user.name;
+            analysisSelect.appendChild(option);
+
+            const swingOption = document.createElement('option');
+            swingOption.value = user.id;
+            swingOption.textContent = user.name;
+            swingSelect.appendChild(swingOption);
+          });
+        })
+        .withFailureHandler(function(error) {
+          if (requestToken !== registeredUsersRequestToken) return;
+          registeredUsersLoading = false;
+          registeredUsersLoaded = false;
+          endLoading(loadingId);
+          showRegisteredUsersLoadError('登録者を読み込めませんでした。通信状況を確認して再読み込みしてください。');
+          if (error && error.message) console.error(error.message);
+        })
+        .listRegisteredUsers();
+    }
+
+    function showRegisteredUsersLoadError(messageText) {
+      const container = document.getElementById('userChoices');
+      container.replaceChildren();
+      ['analysisUserSelect', 'swingPlayerSelect'].forEach(function(id) {
+        const select = document.getElementById(id);
+        select.replaceChildren();
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'ユーザーを読み込めませんでした';
+        select.appendChild(option);
+      });
+      document.getElementById('analysisUsersRetry').style.display = 'block';
+      document.getElementById('swingUsersRetry').style.display = 'block';
+      const message = document.createElement('p');
+      message.textContent = messageText;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'loading-retry';
+      retry.textContent = '登録者を再読み込み';
+      retry.addEventListener('click', function() {
+        loadRegisteredUsers(true);
+      });
+      container.append(message, retry);
+    }
+
+    function loadHomeTicker() {
+      google.script.run
+        .withSuccessHandler(renderHomeTicker)
+        .withFailureHandler(function(error) {
+          const card = document.getElementById('homeTicker');
+          const badge = document.getElementById('homeTickerBadge');
+          const track = document.getElementById('homeTickerTrack');
+          card.classList.remove('is-live');
+          card.classList.add('is-topics');
+          badge.textContent = 'Topics';
+          track.className = 'ticker-track is-topics is-static';
+          track.dataset.signature = 'topics-load-error';
+          track.replaceChildren();
+          track.textContent = 'Topicsを読み込めません。Code.gsとindex.htmlを保存し、デプロイを更新してください。';
+          if (error && error.message) console.error(error.message);
+        })
+        .getHomeTickerData();
+    }
+
+    function renderHomeTicker(data) {
+      const card = document.getElementById('homeTicker');
+      const badge = document.getElementById('homeTickerBadge');
+      const track = document.getElementById('homeTickerTrack');
+      const isLive = data && data.mode === 'live' && data.rounds && data.rounds.length;
+      let rounds = isLive ? data.rounds : [];
+      let topics = data && Array.isArray(data.topics) ? data.topics.slice() : [];
+
+      if (isLive) {
+        card.setAttribute('role', 'link');
+        card.tabIndex = 0;
+        card.setAttribute('aria-label', '開催中ラウンドのスコアを閲覧');
+      } else {
+        card.removeAttribute('role');
+        card.removeAttribute('tabindex');
+        card.removeAttribute('aria-label');
+      }
+
+      if (!isLive) {
+        if (!topics.length) {
+          topics = [{
+            id: 'gdo-news',
+            text: 'GDOゴルフニュース 新着情報を見る',
+            url: 'https://news.golfdigest.co.jp/news/'
+          }];
+        }
+        if (!selectedHomeTopicForSession) {
+          selectedHomeTopicForSession = topics[
+            Math.floor(Math.random() * topics.length)
+          ];
+        }
+        topics = [selectedHomeTopicForSession];
+      }
+
+      const signature = JSON.stringify({ mode: isLive ? 'live' : 'topics', rounds: rounds, topics: topics });
+      if (track.dataset.signature === signature) return;
+      track.dataset.signature = signature;
+      track.replaceChildren();
+      track.className = 'ticker-track';
+
+      if (!isLive) {
+        card.classList.remove('is-live');
+        card.classList.add('is-topics');
+        badge.textContent = 'Topics';
+        track.classList.add('is-topics');
+        for (let copy = 0; copy < 2; copy++) {
+          const topic = topics[0];
+          const item = topic.url
+            ? document.createElement('a')
+            : document.createElement('span');
+          item.className = topic.url ? 'ticker-topics-link' : 'ticker-item';
+          if (topic.url) {
+            item.href = topic.url;
+            item.target = '_blank';
+            item.rel = 'noopener noreferrer';
+            if (copy) item.tabIndex = -1;
+          }
+          item.textContent = topic.text;
+          track.appendChild(item);
+        }
+        return;
+      }
+
+      card.classList.remove('is-topics');
+      card.classList.add('is-live');
+      badge.textContent = 'LIVE';
+
+      const items = rounds.map(function(round) {
+        return round.roundDate + '　' + round.courseName + '　' +
+          round.progress + '　' +
+          (round.players.length ? round.players.join('　／　') : '参加者なし');
+      });
+      const tickerText = items.join('　　　／　　　');
+
+      for (let copy = 0; copy < 2; copy++) {
+        const item = document.createElement('span');
+        item.className = 'ticker-item';
+        item.textContent = tickerText;
+        track.appendChild(item);
+      }
+
+      if (tickerText.length < 45) track.classList.add('is-static');
+    }
+
+    function openPublicLiveViewer() {
+      if (!liveTickerElement.classList.contains('is-live')) return;
+      const appUrl = document.getElementById('appContent').dataset.appUrl;
+      if (!appUrl) return;
+      const link = document.createElement('a');
+      link.href = appUrl + '?live=1';
+      link.target = '_top';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    liveTickerElement.addEventListener('click', openPublicLiveViewer);
+    liveTickerElement.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openPublicLiveViewer();
+      }
+    });
+
+    function loadPublicLiveRounds(showLoading) {
+      if (publicLiveLoading) return;
+      publicLiveLoading = true;
+      const requestToken = ++publicLiveRequestToken;
+      const loadingId = showLoading
+        ? beginLoading('読み込み中…', 'public-live-rounds')
+        : null;
+      const timeoutId = window.setTimeout(function() {
+        if (requestToken !== publicLiveRequestToken) return;
+        publicLiveRequestToken++;
+        publicLiveLoading = false;
+        endLoading(loadingId);
+        if (showLoading) {
+          renderPublicLiveRoundsError('スコアの読み込みに時間がかかっています。');
+        }
+      }, 20000);
+
+      google.script.run
+        .withSuccessHandler(function(rounds) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          if (requestToken !== publicLiveRequestToken) return;
+          publicLiveLoading = false;
+          renderPublicLiveRounds(rounds);
+        })
+        .withFailureHandler(function(error) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          if (requestToken !== publicLiveRequestToken) return;
+          publicLiveLoading = false;
+          renderPublicLiveRoundsError(error && error.message
+            ? error.message
+            : 'スコアを読み込めませんでした。');
+        })
+        .getPublicLiveRoundScores();
+    }
+
+    function renderPublicLiveRoundsError(message) {
+      const content = document.getElementById('publicLiveContent');
+      content.replaceChildren();
+      const paragraph = document.createElement('p');
+      paragraph.textContent = message;
+      content.appendChild(paragraph);
+    }
+
+    function renderPublicLiveRounds(rounds) {
+      const content = document.getElementById('publicLiveContent');
+      content.replaceChildren();
+      if (!rounds || !rounds.length) {
+        const empty = document.createElement('p');
+        empty.textContent = '現在開催中のラウンドはありません。';
+        content.appendChild(empty);
+        return;
+      }
+
+      rounds.forEach(function(round) {
+        const roundCard = document.createElement('article');
+        roundCard.className = 'public-live-round';
+        const title = document.createElement('h2');
+        title.textContent = round.courseName;
+        const meta = document.createElement('p');
+        meta.className = 'public-live-round-meta';
+        meta.textContent = round.roundDate +
+          ((round.frontCourse || round.backCourse)
+            ? '　' + (round.frontCourse || '前半未指定') + ' → ' +
+              (round.backCourse || '後半未指定')
+            : '');
+        const playerGrid = document.createElement('div');
+        playerGrid.className = 'public-live-player-grid';
+
+        (round.players || []).forEach(function(player) {
+          const playerCard = document.createElement('article');
+          playerCard.className = 'public-live-player';
+          const playerName = document.createElement('h3');
+          playerName.textContent = player.name;
+          const holes = Array.isArray(player.holes) ? player.holes : [];
+          const enteredStrokes = holes.filter(hole => hole.strokes !== '' &&
+            hole.strokes !== null && hole.strokes !== undefined &&
+            Number.isFinite(Number(hole.strokes)));
+          const enteredPutts = holes.filter(hole => hole.putts !== '' &&
+            hole.putts !== null && hole.putts !== undefined &&
+            Number.isFinite(Number(hole.putts)));
+          const strokeTotal = enteredStrokes.reduce(
+            (sum, hole) => sum + Number(hole.strokes), 0
+          );
+          const puttTotal = enteredPutts.reduce(
+            (sum, hole) => sum + Number(hole.putts), 0
+          );
+          const summary = document.createElement('p');
+          summary.className = 'public-live-player-summary';
+          summary.textContent = enteredStrokes.length
+            ? enteredStrokes.length + 'ホール入力済み ／ 入力分合計 ' +
+              strokeTotal + '打 ／ パット ' +
+              (enteredPutts.length ? puttTotal + '打' : '未入力')
+            : 'スコア未入力';
+
+          const table = document.createElement('table');
+          table.className = 'public-live-hole-table';
+          const thead = document.createElement('thead');
+          const headerRow = document.createElement('tr');
+          ['H', 'Par', '打数', 'パット'].forEach(function(label) {
+            const th = document.createElement('th');
+            th.textContent = label;
+            headerRow.appendChild(th);
+          });
+          thead.appendChild(headerRow);
+          const tbody = document.createElement('tbody');
+          for (let index = 0; index < 18; index++) {
+            const hole = holes[index] || {};
+            const row = document.createElement('tr');
+            const holeNumber = document.createElement('td');
+            holeNumber.textContent = String(index + 1);
+            const parCell = document.createElement('td');
+            parCell.textContent = round.pars && round.pars[index] !== ''
+              ? String(round.pars[index])
+              : '—';
+            const strokesCell = document.createElement('td');
+            strokesCell.textContent = hole.strokes === '' ||
+              hole.strokes === undefined || hole.strokes === null
+              ? '—'
+              : String(hole.strokes);
+            if (hole.result) {
+              const result = document.createElement('small');
+              result.textContent = hole.result;
+              strokesCell.appendChild(result);
+            }
+            const puttsCell = document.createElement('td');
+            puttsCell.textContent = hole.putts === '' ||
+              hole.putts === undefined || hole.putts === null
+              ? '—'
+              : String(hole.putts);
+            row.append(holeNumber, parCell, strokesCell, puttsCell);
+            tbody.appendChild(row);
+          }
+          const totalRow = document.createElement('tr');
+          const totalLabel = document.createElement('th');
+          totalLabel.colSpan = 2;
+          totalLabel.textContent = '入力分合計';
+          const totalStrokesCell = document.createElement('th');
+          totalStrokesCell.textContent = enteredStrokes.length
+            ? strokeTotal + '打'
+            : '—';
+          const totalPuttsCell = document.createElement('th');
+          totalPuttsCell.textContent = enteredPutts.length
+            ? puttTotal + '打'
+            : '—';
+          totalRow.append(totalLabel, totalStrokesCell, totalPuttsCell);
+          tbody.appendChild(totalRow);
+          table.append(thead, tbody);
+          playerCard.append(playerName, summary, table);
+          playerGrid.appendChild(playerCard);
+        });
+
+        roundCard.append(title, meta, playerGrid);
+        content.appendChild(roundCard);
+      });
+    }
+
+    document.getElementById('publicLiveHomeButton')
+      .addEventListener('click', function() { showPage('menu'); });
+
+    function loadHomeRankings() {
+      google.script.run
+        .withSuccessHandler(renderHomeRankings)
+        .withFailureHandler(function(error) {
+          ['bestRanking', 'averageRanking', 'puttsRanking'].forEach(function(id) {
+            const list = document.getElementById(id);
+            list.replaceChildren();
+            const message = document.createElement('p');
+            message.className = 'ranking-empty';
+            message.textContent = 'Ranking data could not be loaded';
+            list.appendChild(message);
+          });
+          if (error && error.message) console.error(error.message);
+        })
+        .getUserDirectory();
+    }
+
+    function loadHomeDashboard(showLoading) {
+      if (homeDashboardLoading) return;
+      homeDashboardLoading = true;
+      const loadingId = showLoading ? beginLoading('読み込み中…', 'home-dashboard') : null;
+      const requestToken = ++homeDashboardRequestToken;
+      const timeoutId = window.setTimeout(function() {
+        if (requestToken !== homeDashboardRequestToken) return;
+        homeDashboardLoading = false;
+        if (showLoading) endLoading(loadingId);
+        showHomeDashboardError('ホーム情報の読み込みに時間がかかっています。');
+      }, 20000);
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (requestToken !== homeDashboardRequestToken) return;
+          clearTimeout(timeoutId);
+          homeDashboardLoading = false;
+          if (showLoading) endLoading(loadingId);
+          renderHomeTicker(data.ticker);
+          renderHomeRankings(data.rankings);
+        })
+        .withFailureHandler(function(error) {
+          if (requestToken !== homeDashboardRequestToken) return;
+          clearTimeout(timeoutId);
+          homeDashboardLoading = false;
+          if (showLoading) endLoading(loadingId);
+          showHomeDashboardError(error && error.message
+            ? error.message
+            : 'ホーム情報を読み込めませんでした。');
+          if (error && error.message) console.error(error.message);
+        })
+        .getHomeDashboardData();
+    }
+
+    function showHomeDashboardError(messageText) {
+      const track = document.getElementById('homeTickerTrack');
+      track.className = 'ticker-track is-topics is-static';
+      track.replaceChildren();
+      track.textContent = messageText;
+      ['bestRanking', 'averageRanking', 'puttsRanking'].forEach(function(id) {
+        const list = document.getElementById(id);
+        list.replaceChildren();
+        const message = document.createElement('p');
+        message.className = 'ranking-empty';
+        message.textContent = '読み込みを再試行します。';
+        list.appendChild(message);
+      });
+    }
+
+    function renderHomeRankings(users) {
+      renderRankingList('bestRanking', users, 'bestScore');
+      renderRankingList('averageRanking', users, 'averageScore');
+      renderRankingList('puttsRanking', users, 'averagePutts');
+    }
+
+    function renderRankingList(elementId, users, metric) {
+      const list = document.getElementById(elementId);
+      list.replaceChildren();
+      const rankedUsers = users
+        .filter(user => user[metric] !== null && user[metric] !== undefined)
+        .sort((a, b) => Number(a[metric]) - Number(b[metric]) ||
+          a.name.localeCompare(b.name, 'ja'))
+        .slice(0, 5);
+
+      if (!rankedUsers.length) {
+        const empty = document.createElement('p');
+        empty.className = 'ranking-empty';
+        empty.textContent = 'No completed scores yet';
+        list.appendChild(empty);
+        return;
+      }
+
+      rankedUsers.forEach(function(user, index) {
+        const row = document.createElement('div');
+        row.className = 'ranking-row';
+        const place = document.createElement('span');
+        place.className = 'ranking-place';
+        place.textContent = String(index + 1);
+        const name = document.createElement('span');
+        name.className = 'ranking-name';
+        name.textContent = user.name;
+        const value = document.createElement('span');
+        value.className = 'ranking-value';
+        value.textContent = user[metric] + '打';
+        row.append(place, name, value);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('rankingStrip').addEventListener('scroll', function() {
+      const strip = this;
+      window.requestAnimationFrame(function() {
+        const slides = Array.from(strip.querySelectorAll('.ranking-slide'));
+        const step = slides.length ? slides[0].offsetWidth + 10 : 1;
+        const activeIndex = Math.max(0, Math.min(
+          slides.length - 1, Math.round(strip.scrollLeft / step)
+        ));
+        document.querySelectorAll('.ranking-pagination span').forEach(function(dot, index) {
+          dot.classList.toggle('active', index === activeIndex);
+        });
+      });
+    }, { passive: true });
+
+    function loadRoundSchedule() {
+      const cacheKey = scheduleYear + '-' + String(scheduleMonth).padStart(2, '0');
+      if (scheduleDataCache.has(cacheKey)) {
+        renderRoundSchedule(scheduleDataCache.get(cacheKey));
+        return;
+      }
+      const version = ++scheduleLoadVersion;
+      const loadingId = beginLoading('読み込み中…', 'schedule:' + cacheKey);
+      document.getElementById('scheduleMonthTitle').textContent = '読み込み中…';
+      document.getElementById('scheduleCalendar').replaceChildren();
+      const timeoutId = window.setTimeout(function() {
+        if (version !== scheduleLoadVersion) return;
+        scheduleLoadVersion++;
+        endLoading(loadingId);
+        showScheduleLoadError('スケジュールの読み込みに時間がかかっています。');
+      }, 20000);
+      google.script.run
+        .withSuccessHandler(function(events) {
+          endLoading(loadingId);
+          if (version !== scheduleLoadVersion) return;
+          clearTimeout(timeoutId);
+          scheduleDataCache.set(cacheKey, events);
+          renderRoundSchedule(events);
+        })
+        .withFailureHandler(function(error) {
+          endLoading(loadingId);
+          if (version !== scheduleLoadVersion) return;
+          clearTimeout(timeoutId);
+          showScheduleLoadError(error && error.message
+            ? error.message
+            : '予定を読み込めませんでした。');
+        })
+        .getRoundSchedule(scheduleYear, scheduleMonth);
+    }
+
+    function showScheduleLoadError(messageText) {
+      document.getElementById('scheduleMonthTitle').textContent =
+        scheduleYear + '年' + scheduleMonth + '月';
+      const calendar = document.getElementById('scheduleCalendar');
+      calendar.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'small';
+      message.textContent = messageText;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '再読み込み';
+      retry.addEventListener('click', loadRoundSchedule);
+      calendar.append(message, retry);
+    }
+
+    function renderRoundSchedule(events) {
+      const calendar = document.getElementById('scheduleCalendar');
+      calendar.replaceChildren();
+      document.getElementById('scheduleMonthTitle').textContent =
+        scheduleYear + '年' + scheduleMonth + '月';
+      scheduleEventsByDay = {};
+      events.forEach(function(event) {
+        if (!scheduleEventsByDay[event.dateKey]) scheduleEventsByDay[event.dateKey] = [];
+        scheduleEventsByDay[event.dateKey].push(event);
+      });
+
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      weekdays.forEach(function(day) {
+        const label = document.createElement('div');
+        label.className = 'calendar-weekday';
+        label.textContent = day;
+        calendar.appendChild(label);
+      });
+
+      const firstWeekday = new Date(scheduleYear, scheduleMonth - 1, 1).getDay();
+      const daysInMonth = new Date(scheduleYear, scheduleMonth, 0).getDate();
+      for (let blank = 0; blank < firstWeekday; blank++) {
+        const spacer = document.createElement('div');
+        spacer.className = 'calendar-empty';
+        calendar.appendChild(spacer);
+      }
+
+      const today = new Date();
+      const todayKey = today.getFullYear() + '-' +
+        String(today.getMonth() + 1).padStart(2, '0') + '-' +
+        String(today.getDate()).padStart(2, '0');
+      const monthPrefix = scheduleYear + '-' + String(scheduleMonth).padStart(2, '0') + '-';
+      const eventDays = Object.keys(scheduleEventsByDay).sort();
+      if (!selectedScheduleDay || !selectedScheduleDay.startsWith(monthPrefix)) {
+        selectedScheduleDay = scheduleEventsByDay[todayKey]
+          ? todayKey
+          : (eventDays[0] || todayKey);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dayKey = monthPrefix + String(day).padStart(2, '0');
+        const dayEvents = scheduleEventsByDay[dayKey] || [];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'calendar-day';
+        if (dayEvents.length) button.classList.add('has-events');
+        if (dayKey === todayKey) button.classList.add('today');
+        if (dayKey === selectedScheduleDay) button.classList.add('selected');
+        button.setAttribute('aria-label', dayKey +
+          (dayEvents.length ? '、ラウンド' + dayEvents.length + '件' : ''));
+        const number = document.createElement('span');
+        number.textContent = String(day);
+        const dots = document.createElement('span');
+        dots.className = 'calendar-day-dots';
+        for (let mark = 0; mark < Math.min(dayEvents.length, 3); mark++) {
+          dots.appendChild(document.createElement('i'));
+        }
+        button.append(number, dots);
+        button.addEventListener('click', function() {
+          selectedScheduleDay = dayKey;
+          calendar.querySelectorAll('.calendar-day.selected').forEach(function(item) {
+            item.classList.remove('selected');
+          });
+          button.classList.add('selected');
+          renderScheduleDayDetails(dayKey);
+        });
+        calendar.appendChild(button);
+      }
+
+      renderScheduleDayDetails(selectedScheduleDay);
+    }
+
+    function renderScheduleDayDetails(dayKey) {
+      const container = document.getElementById('scheduleDayDetails');
+      container.replaceChildren();
+      const dateTitle = document.createElement('h3');
+      const dateParts = dayKey.split('-');
+      dateTitle.textContent = Number(dateParts[0]) + '年' +
+        Number(dateParts[1]) + '月' + Number(dateParts[2]) + '日';
+      container.appendChild(dateTitle);
+      const events = scheduleEventsByDay[dayKey] || [];
+      if (!events.length) {
+        const empty = document.createElement('p');
+        empty.className = 'small';
+        empty.textContent = 'この日のラウンドはありません。';
+        container.appendChild(empty);
+        return;
+      }
+
+      events.forEach(function(event) {
+        const card = document.createElement('details');
+        card.className = 'schedule-event';
+        const summary = document.createElement('summary');
+        const course = document.createElement('strong');
+        course.textContent = event.courseName;
+        const status = document.createElement('span');
+        status.className = 'schedule-status';
+        status.textContent = '状態：' + event.status;
+        summary.append(course, status);
+        card.appendChild(summary);
+
+        const body = document.createElement('div');
+        if (event.frontCourse || event.backCourse) {
+          const route = document.createElement('p');
+          route.textContent = 'コース順：' + (event.frontCourse || '前半未指定') +
+            ' → ' + (event.backCourse || '後半未指定');
+          body.appendChild(route);
+        }
+        const members = document.createElement('p');
+        members.textContent = 'メンバー：' +
+          (event.players.length ? event.players.join('、') : '未登録');
+
+        if (event.status === '開催中') {
+          const progress = document.createElement('p');
+          const currentHole = Number(event.currentHole || 0);
+          progress.textContent = currentHole === 0
+            ? '現在のスコア：まだ入力されていません'
+            : currentHole >= 18
+              ? '現在の進行：18Hまで入力済み'
+              : '現在の進行：' + (currentHole + 1) + 'H目（' +
+                currentHole + 'Hまで入力済み）';
+          body.append(members, progress);
+
+          (event.currentScores || []).forEach(function(player) {
+            const score = document.createElement('p');
+            score.textContent = player.name + '：' +
+              (player.enteredHoles
+                ? player.totalStrokes + '打（' + player.enteredHoles + 'H入力）'
+                : 'スコア未入力');
+            body.appendChild(score);
+          });
+        } else if (event.status === '終了') {
+          body.appendChild(members);
+          (event.results || []).forEach(function(player) {
+            const result = document.createElement('div');
+            result.className = 'schedule-result';
+            const heading = document.createElement('strong');
+            heading.textContent = player.name + '：' +
+              (player.enteredHoles === 18
+                ? '合計 ' + player.totalStrokes + '打'
+                : '入力済み ' + player.totalStrokes + '打（' +
+                  player.enteredHoles + 'H）') +
+              (player.totalPutts === null ? '' : ' ／ ' + player.totalPutts + 'パット');
+
+            const holeDetails = document.createElement('details');
+            const holeSummary = document.createElement('summary');
+            holeSummary.textContent = 'ホール別スコア';
+            holeDetails.appendChild(holeSummary);
+            [player.holes.slice(0, 9), player.holes.slice(9, 18)]
+              .forEach(function(nine, index) {
+                const line = document.createElement('p');
+                line.textContent = (index === 0 ? '1〜9H：' : '10〜18H：') +
+                  nine.map(function(hole) {
+                    const strokes = hole.strokes === '' ? '—' : hole.strokes + '打';
+                    const putts = hole.putts === '' ? '' : '/' + hole.putts + 'パット';
+                    return hole.hole + 'H ' + strokes + putts;
+                  }).join('　');
+                holeDetails.appendChild(line);
+              });
+
+            result.append(heading, holeDetails);
+            body.appendChild(result);
+          });
+        } else {
+          body.appendChild(members);
+        }
+
+        if (event.status !== '終了' && event.players.length) {
+          const resendButton = document.createElement('button');
+          resendButton.type = 'button';
+          resendButton.className = 'schedule-resend-button';
+          resendButton.textContent = '参加URLをメンバーへ再送信';
+          const resendStatus = document.createElement('p');
+          resendStatus.className = 'schedule-resend-status';
+          resendStatus.setAttribute('role', 'status');
+          resendButton.addEventListener('click', function() {
+            resendButton.disabled = true;
+            resendStatus.textContent = '参加URLを送信しています…';
+            google.script.run
+              .withSuccessHandler(function(result) {
+                resendButton.disabled = false;
+                resendStatus.textContent = '送信 ' + result.sent + '名' +
+                  (result.failed ? ' ／ 失敗 ' + result.failed + '名' : '');
+              })
+              .withFailureHandler(function(error) {
+                resendButton.disabled = false;
+                resendStatus.textContent = error && error.message
+                  ? error.message
+                  : '参加URLを送信できませんでした。';
+              })
+              .resendRoundInviteEmails(event.roundId);
+          });
+          body.append(resendButton, resendStatus);
+        }
+
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    function changeScheduleMonth(delta) {
+      scheduleMonth += delta;
+      if (scheduleMonth < 1) { scheduleMonth = 12; scheduleYear--; }
+      if (scheduleMonth > 12) { scheduleMonth = 1; scheduleYear++; }
+      selectedScheduleDay = '';
+      loadRoundSchedule();
+    }
+
+    document.getElementById('schedulePreviousMonth')
+      .addEventListener('click', function() { changeScheduleMonth(-1); });
+    document.getElementById('scheduleNextMonth')
+      .addEventListener('click', function() { changeScheduleMonth(1); });
+
+    function loadUserDirectory() {
+      if (userDirectoryLoaded) return;
+      const container = document.getElementById('userDirectoryList');
+      const loadingId = beginLoading('読み込み中…', 'user-directory');
+      const requestToken = ++userDirectoryRequestToken;
+      container.textContent = 'ユーザー情報を読み込んでいます…';
+      const timeoutId = window.setTimeout(function() {
+        if (requestToken !== userDirectoryRequestToken) return;
+        userDirectoryRequestToken++;
+        endLoading(loadingId);
+        showUserDirectoryLoadError('ユーザー情報の読み込みに時間がかかっています。');
+      }, 20000);
+      google.script.run
+        .withSuccessHandler(function(users) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          if (requestToken !== userDirectoryRequestToken) return;
+          userDirectoryLoaded = true;
+          renderUserDirectory(users);
+        })
+        .withFailureHandler(function(error) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          if (requestToken !== userDirectoryRequestToken) return;
+          showUserDirectoryLoadError(error && error.message
+            ? error.message
+            : 'ユーザー情報を読み込めませんでした。');
+        })
+        .getUserDirectory();
+    }
+
+    function showUserDirectoryLoadError(messageText) {
+      const container = document.getElementById('userDirectoryList');
+      container.replaceChildren();
+      const message = document.createElement('p');
+      message.textContent = messageText;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'loading-retry';
+      retry.textContent = 'ユーザー情報を再読み込み';
+      retry.addEventListener('click', loadUserDirectory);
+      container.append(message, retry);
+    }
+
+    function renderUserDirectory(users) {
+      const container = document.getElementById('userDirectoryList');
+      container.replaceChildren();
+
+      if (!users.length) {
+        container.textContent = '登録ユーザーがいません。';
+        return;
+      }
+
+      users.forEach(function(user) {
+        const card = document.createElement('article');
+        card.className = 'user-directory-card';
+        const name = document.createElement('h3');
+        name.textContent = user.name;
+        const stats = document.createElement('p');
+        stats.className = 'user-directory-stats';
+        stats.textContent = 'ラウンド数：' + user.roundCount + '回　／　ベスト：' +
+          (user.bestScore === null ? '—' : user.bestScore + '打') +
+          '　／　平均：' + (user.averageScore === null ? '—' : user.averageScore + '打') +
+          '　／　平均パット：' + (user.averagePutts === null ? '—' : user.averagePutts + '打');
+        const recent = document.createElement('p');
+        const roundStatusLabels = {
+          '予定': '（予定）',
+          '開催中': '（ラウンド中）',
+          '終了': '（終了）'
+        };
+        recent.textContent = user.lastRound
+          ? '直近：' + user.lastRound.roundDate + '　' + user.lastRound.courseName +
+            (roundStatusLabels[user.lastRound.status] || '')
+          : '直近のラウンド：まだありません';
+        card.append(name, stats, recent);
+        container.appendChild(card);
+      });
+    }
+
+    function loadChatMemos(showLoading) {
+      if (chatMemoLoading) return;
+      chatMemoLoading = true;
+      const loadingId = showLoading ? beginLoading('読み込み中…', 'chat-memos') : null;
+      const requestToken = ++chatMemoRequestToken;
+      window.setTimeout(function() {
+        if (requestToken === chatMemoRequestToken) {
+          chatMemoLoading = false;
+          if (showLoading) endLoading(loadingId);
+        }
+      }, 12000);
+
+      google.script.run
+        .withSuccessHandler(function(memos) {
+          if (showLoading) endLoading(loadingId);
+          if (requestToken !== chatMemoRequestToken) return;
+          chatMemoLoading = false;
+          renderChatMemos(memos);
+        })
+        .withFailureHandler(function(error) {
+          if (showLoading) endLoading(loadingId);
+          if (requestToken !== chatMemoRequestToken) return;
+          chatMemoLoading = false;
+          const container = document.getElementById('chatMemoList');
+          container.textContent = error && error.message
+            ? error.message
+            : 'メモを読み込めませんでした。';
+        })
+        .getChatMemos();
+    }
+
+    function renderChatMemos(memos) {
+      const container = document.getElementById('chatMemoList');
+      container.replaceChildren();
+      if (!memos.length) {
+        container.textContent = 'まだメモはありません。';
+        return;
+      }
+
+      memos.forEach(function(memo) {
+        const card = document.createElement('article');
+        card.className = 'chat-memo-card';
+        const meta = document.createElement('div');
+        meta.className = 'chat-memo-meta';
+        meta.textContent = memo.createdAt + '　／　' + memo.name;
+        const body = document.createElement('p');
+        body.className = 'chat-memo-body';
+        body.textContent = memo.message;
+        card.append(meta, body);
+        container.appendChild(card);
+      });
+    }
+
+    function loadRegistrationInvite(token) {
+      const form = document.getElementById('registerForm');
+      const status = document.getElementById('registerStatus');
+      const loadingId = beginLoading('読み込み中…', 'registration-invite:' + token);
+      document.getElementById('registerHomeButton').hidden = false;
+      form.hidden = true;
+      status.textContent = '招待を確認しています…';
+      const timeoutId = window.setTimeout(function() {
+        endLoading(loadingId);
+        status.textContent = '確認に時間がかかっています。ページを再読み込みしてください。';
+      }, 20000);
+      google.script.run
+        .withSuccessHandler(function(result) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          if (result && result.valid) {
+            form.hidden = false;
+            status.textContent = 'ユーザー名を入力して登録してください。';
+          } else {
+            status.textContent = result && result.message
+              ? result.message
+              : 'この招待リンクは無効か、有効期限が切れています。';
+          }
+        })
+        .withFailureHandler(function(error) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          status.textContent = error && error.message
+            ? error.message
+            : '招待を確認できませんでした。';
+        })
+        .getRegistrationInviteStatus(token);
+    }
+
+    function loadRoundHistory() {
+      if (roundHistoryLoaded) return;
+      const container = document.getElementById('historyList');
+      const loadingId = beginLoading('読み込み中…', 'round-history');
+      container.textContent = '履歴を読み込んでいます…';
+      const timeoutId = window.setTimeout(function() {
+        endLoading(loadingId);
+        container.textContent = '履歴の読み込みに時間がかかっています。';
+      }, 20000);
+
+      google.script.run
+        .withSuccessHandler(function(rounds) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          roundHistoryLoaded = true;
+          renderRoundHistory(rounds);
+        })
+        .withFailureHandler(function(error) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          container.textContent = error.message;
+        })
+        .getRoundHistory();
+    }
+
+    function renderRoundHistory(rounds) {
+      const container = document.getElementById('historyList');
+      container.replaceChildren();
+
+      if (!rounds.length) {
+        container.textContent = '終了したラウンドはまだありません。';
+        return;
+      }
+
+      rounds.forEach(function(round) {
+        const item = document.createElement('article');
+        item.className = 'history-item';
+
+        const title = document.createElement('strong');
+        title.textContent = round.courseName;
+
+        const date = document.createElement('p');
+        date.textContent = round.roundDate;
+
+        const participants = document.createElement('p');
+        participants.textContent =
+          '参加者：' + (round.players.length ? round.players.join('、') : 'なし');
+
+        const link = document.createElement('a');
+        link.className = 'history-link';
+        link.href = round.url;
+        link.target = '_top';
+        link.textContent = 'スコア結果を見る';
+
+        item.append(title, date, participants, link);
+        container.appendChild(item);
+      });
+    }
+
+    function loadAnalytics(userId) {
+      if (!userId) {
+        document.getElementById('analysisResults').hidden = true;
+        return;
+      }
+
+      if (analyticsDataCache.has(userId)) {
+        renderAnalytics(analyticsDataCache.get(userId));
+        return;
+      }
+
+      document.getElementById('chartMessage').textContent = '集計しています…';
+      const loadingId = beginLoading('読み込み中…', 'score-analysis:' + userId);
+      const timeoutId = window.setTimeout(function() {
+        endLoading(loadingId);
+        showError('スコア分析の読み込みに時間がかかっています。');
+      }, 20000);
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          analyticsDataCache.set(userId, data);
+          renderAnalytics(data);
+        })
+        .withFailureHandler(function(error) {
+          clearTimeout(timeoutId);
+          endLoading(loadingId);
+          showError(error);
+        })
+        .getPlayerAnalytics(userId);
+    }
+
+    function renderAnalytics(data) {
+      const results = document.getElementById('analysisResults');
+      const statGrid = document.getElementById('statGrid');
+      const roundList = document.getElementById('analysisRoundList');
+
+      results.hidden = false;
+      statGrid.replaceChildren();
+      roundList.replaceChildren();
+
+      addStatCard(statGrid, 'ベストスコア', formatStat(data.bestScore, '打'));
+      addStatCard(statGrid, '平均スコア', formatStat(data.averageScore, '打'));
+      addStatCard(
+        statGrid,
+        '平均パット数（18H）',
+        formatStat(data.averagePutts, '打')
+      );
+      addStatCard(
+        statGrid,
+        '1ホール平均パット',
+        data.averagePuttsPerHole === null || data.averagePuttsPerHole === undefined
+          ? '—'
+          : Number(data.averagePuttsPerHole).toFixed(2) + '打'
+      );
+      addStatCard(statGrid, '対象ラウンド数', data.roundCount + '回');
+      renderScoreDistribution(data.scoreDistribution, data.analyzedHoleCount || 0);
+
+      if (!data.records.length) {
+        const item = document.createElement('li');
+        item.textContent = '集計できる18ホール完了ラウンドはまだありません。';
+        roundList.appendChild(item);
+        document.getElementById('chartMessage').textContent =
+          '18ホールすべての打数が入力された終了済みラウンドが集計対象です。';
+      } else {
+        data.records.slice().reverse().forEach(function(record) {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.className = 'analysis-round-link';
+          link.href = record.url;
+          link.target = '_top';
+          link.textContent = record.roundDate + '　' + record.courseName;
+          const result = document.createElement('span');
+          result.textContent =
+            '：' + record.strokes + '打' +
+            (record.putts === null
+              ? '（パット未集計）'
+              : '、パット ' + record.putts + '打');
+          item.append(link, result);
+          roundList.appendChild(item);
+        });
+
+        const puttCount = data.records.filter(
+          record => record.putts !== null
+        ).length;
+
+        document.getElementById('chartMessage').textContent =
+          '打数の対象：' + data.roundCount + 'ラウンド ／ ' +
+          'パット数の対象：' + puttCount + 'ラウンド';
+      }
+
+      drawAnalyticsChart(data.records);
+    }
+
+    function renderScoreDistribution(distribution, totalHoles) {
+      const pie = document.getElementById('scoreDistributionPie');
+      const legend = document.getElementById('scoreDistributionLegend');
+      const countMessage = document.getElementById('scoreDistributionCount');
+      const categories = [
+        { key: 'eagleOrBetter', label: 'イーグル以上', color: '#6a4c93' },
+        { key: 'birdie', label: 'バーディ', color: '#2878c8' },
+        { key: 'par', label: 'パー', color: '#4c9f70' },
+        { key: 'bogey', label: 'ボギー', color: '#e6a23c' },
+        { key: 'doubleBogey', label: 'ダブルボギー', color: '#d36b5d' },
+        { key: 'tripleOrWorse', label: 'その他', color: '#b53b32' }
+      ];
+      const counts = distribution || {};
+      const colorStops = [];
+      let cursor = 0;
+      legend.replaceChildren();
+
+      categories.forEach(function(category) {
+        const count = Number(counts[category.key] || 0);
+        if (count > 0 && totalHoles > 0) {
+          const end = cursor + count / totalHoles * 100;
+          colorStops.push(category.color + ' ' + cursor + '% ' + end + '%');
+          cursor = end;
+        }
+
+        const item = document.createElement('li');
+        const swatch = document.createElement('span');
+        swatch.className = 'distribution-color';
+        swatch.style.backgroundColor = category.color;
+        const label = document.createElement('span');
+        const percentage = totalHoles > 0
+          ? Math.round(count / totalHoles * 1000) / 10
+          : 0;
+        label.textContent = category.label + '　' + count + 'H（' + percentage + '%）';
+        item.append(swatch, label);
+        legend.appendChild(item);
+      });
+
+      pie.style.background = colorStops.length
+        ? 'conic-gradient(' + colorStops.join(', ') + ')'
+        : '#edf1ed';
+      pie.setAttribute('aria-label', totalHoles
+        ? 'Par別スコアの円グラフ。集計ホール数 ' + totalHoles + 'ホール'
+        : 'Par別スコアの集計データなし');
+      countMessage.textContent = totalHoles
+        ? '集計ホール数：' + totalHoles + 'ホール'
+        : 'Par情報のあるホールがありません。';
+    }
+
+    function formatStat(value, suffix) {
+      return value === null || value === undefined
+        ? '—'
+        : value + suffix;
+    }
+
+    function addStatCard(container, label, value) {
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+
+      const labelElement = document.createElement('span');
+      labelElement.className = 'stat-label';
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement('span');
+      valueElement.className = 'stat-value';
+      valueElement.textContent = value;
+
+      card.append(labelElement, valueElement);
+      container.appendChild(card);
+    }
+
+    function getChartRange(values) {
+      const minValue = Math.min(...values);
+      const maxValue = Math.max(...values);
+      const padding = maxValue === minValue
+        ? 2
+        : Math.max(2, (maxValue - minValue) * 0.15);
+
+      return {
+        min: minValue - padding,
+        max: maxValue + padding
+      };
+    }
+
+    function drawAnalyticsChart(records) {
+      const svg = document.getElementById('analysisChart');
+      svg.replaceChildren();
+
+      if (!records.length) return;
+
+      const left = 62;
+      const right = 658;
+      const top = 42;
+      const bottom = 252;
+      const height = bottom - top;
+      const maxStrokes = Math.max(...records.map(record => Number(record.strokes) || 0));
+      const scaleMax = Math.max(120, Math.ceil((maxStrokes + 5) / 10) * 10);
+      const toY = value => bottom - (value / scaleMax) * height;
+      const points = records.map((record, index) => ({
+        x: getChartX(index, records.length, left, right),
+        strokes: Number(record.strokes) || 0,
+        putts: record.putts === null || record.putts === ''
+          ? null
+          : Math.max(0, Number(record.putts) || 0)
+      }));
+      const puttPoints = points.filter(point => point.putts !== null);
+      const averageStrokes = points.reduce((sum, point) => sum + point.strokes, 0) /
+        points.length;
+      const averagePutts = puttPoints.length
+        ? puttPoints.reduce((sum, point) => sum + point.putts, 0) / puttPoints.length
+        : null;
+
+      addSvgText(svg, left, 22, '合計打数（パット数を含む）', {
+        'font-size': '13', 'font-weight': 'bold', fill: '#176b3a'
+      });
+
+      for (let i = 0; i <= 4; i++) {
+        const y = top + height * i / 4;
+        const strokeTick = scaleMax * (4 - i) / 4;
+
+        addSvgLine(svg, left, y, right, y, '#e2e5e2', 1);
+        addSvgText(svg, left - 8, y + 4, String(Math.round(strokeTick)), {
+          'text-anchor': 'end',
+          'font-size': '10',
+          fill: '#176b3a'
+        });
+      }
+
+      addSvgLine(svg, left, top, left, bottom, '#999', 1);
+      addSvgLine(svg, left, bottom, right, bottom, '#999', 1);
+
+      if (puttPoints.length) {
+        const puttArea = document.createElementNS(SVG_NS, 'polygon');
+        const otherArea = document.createElementNS(SVG_NS, 'polygon');
+        const bottomPoints = puttPoints.map(point => point.x + ',' + bottom);
+        const puttTop = puttPoints.map(point => point.x + ',' + toY(point.putts));
+        const strokeTop = puttPoints.map(point => point.x + ',' + toY(point.strokes));
+        puttArea.setAttribute('points', bottomPoints.concat(puttTop.slice().reverse()).join(' '));
+        puttArea.setAttribute('fill', '#e28a2b');
+        puttArea.setAttribute('fill-opacity', '0.35');
+        svg.appendChild(puttArea);
+        otherArea.setAttribute('points', puttTop.concat(strokeTop.slice().reverse()).join(' '));
+        otherArea.setAttribute('fill', '#176b3a');
+        otherArea.setAttribute('fill-opacity', '0.18');
+        svg.appendChild(otherArea);
+      }
+
+      const strokeLinePoints = points.map(point => ({ x: point.x, y: toY(point.strokes) }));
+      drawChartSeries(svg, strokeLinePoints, '#176b3a');
+      if (puttPoints.length) {
+        drawChartSeries(svg, puttPoints.map(point => ({
+          x: point.x,
+          y: toY(point.putts)
+        })), '#e28a2b');
+      }
+
+      const averageStrokeY = toY(averageStrokes);
+      const averageLine = document.createElementNS(SVG_NS, 'line');
+      averageLine.setAttribute('x1', left);
+      averageLine.setAttribute('y1', averageStrokeY);
+      averageLine.setAttribute('x2', right);
+      averageLine.setAttribute('y2', averageStrokeY);
+      averageLine.setAttribute('stroke', '#356ac3');
+      averageLine.setAttribute('stroke-width', '2');
+      averageLine.setAttribute('stroke-dasharray', '7 5');
+      svg.appendChild(averageLine);
+      addSvgText(svg, right - 3, averageStrokeY - 6,
+        '平均 ' + averageStrokes.toFixed(1) + '打', {
+          'text-anchor': 'end', 'font-size': '11', 'font-weight': 'bold', fill: '#356ac3'
+        });
+
+      if (averagePutts !== null) {
+        const averagePuttY = toY(averagePutts);
+        const averagePuttLine = document.createElementNS(SVG_NS, 'line');
+        averagePuttLine.setAttribute('x1', left);
+        averagePuttLine.setAttribute('y1', averagePuttY);
+        averagePuttLine.setAttribute('x2', right);
+        averagePuttLine.setAttribute('y2', averagePuttY);
+        averagePuttLine.setAttribute('stroke', '#c56c16');
+        averagePuttLine.setAttribute('stroke-width', '1.5');
+        averagePuttLine.setAttribute('stroke-dasharray', '3 4');
+        svg.appendChild(averagePuttLine);
+        addSvgText(svg, left + 4, averagePuttY - 5,
+          '平均パット ' + averagePutts.toFixed(1) + '打', {
+            'text-anchor': 'start', 'font-size': '10', fill: '#a75c12'
+          });
+      }
+
+      getChartLabelIndexes(records.length).forEach(function(index) {
+        const x = getChartX(index, records.length, left, right);
+        addSvgText(svg, x, 276, shortJapaneseDate(records[index].roundDate), {
+          'text-anchor': 'middle',
+          'font-size': '11',
+          fill: '#444'
+        });
+      });
+
+      addSvgText(svg, (left + right) / 2, 305, 'ラウンド日', {
+        'text-anchor': 'middle',
+        'font-size': '12',
+        fill: '#444'
+      });
+    }
+
+    function drawChartSeries(svg, points, color) {
+      if (!points.length) return;
+
+      if (points.length > 1) {
+        const path = document.createElementNS(SVG_NS, 'path');
+        const pathData = points.map((point, index) =>
+          (index === 0 ? 'M ' : 'L ') + point.x + ' ' + point.y
+        ).join(' ');
+
+        path.setAttribute('d', pathData);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color);
+        path.setAttribute('stroke-width', '2.5');
+        svg.appendChild(path);
+      }
+
+      points.forEach(function(point) {
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('cx', point.x);
+        circle.setAttribute('cy', point.y);
+        circle.setAttribute('r', '4');
+        circle.setAttribute('fill', color);
+        svg.appendChild(circle);
+      });
+    }
+
+    function getChartX(index, count, left, right) {
+      if (count <= 1) return (left + right) / 2;
+      return left + (right - left) * index / (count - 1);
+    }
+
+    function getChartLabelIndexes(count) {
+      if (count <= 6) {
+        return Array.from({ length: count }, (_, index) => index);
+      }
+
+      const indexes = new Set();
+      for (let i = 0; i < 6; i++) {
+        indexes.add(Math.round(i * (count - 1) / 5));
+      }
+      return [...indexes];
+    }
+
+    function shortJapaneseDate(value) {
+      const match = String(value).match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+      return match
+        ? Number(match[2]) + '/' + Number(match[3])
+        : String(value);
+    }
+
+    function addSvgText(svg, x, y, text, attributes) {
+      const element = document.createElementNS(SVG_NS, 'text');
+      element.setAttribute('x', x);
+      element.setAttribute('y', y);
+      element.textContent = text;
+
+      Object.keys(attributes).forEach(key => {
+        element.setAttribute(key, attributes[key]);
+      });
+
+      svg.appendChild(element);
+    }
+
+    function addSvgLine(svg, x1, y1, x2, y2, color, width) {
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', width);
+      svg.appendChild(line);
+    }
+
+    function loadRound(force) {
+      if (!force && !canRefreshRound()) return;
+      const loadingId = force
+        ? beginLoading('読み込み中…', 'round-data:' + roundId)
+        : null;
+      const timeoutId = force ? window.setTimeout(function() {
+        endLoading(loadingId);
+        showError('ラウンド情報の読み込みに時間がかかっています。');
+      }, 20000) : null;
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (force) {
+            clearTimeout(timeoutId);
+            endLoading(loadingId);
+          }
+          if (!force && !canRefreshRound()) return;
+
+          roundData = data;
+          errorMessage.textContent = '';
+          drawRound();
+        })
+        .withFailureHandler(function(error) {
+          if (force) {
+            clearTimeout(timeoutId);
+            endLoading(loadingId);
+          }
+          showError(error);
+        })
+        .getRoundData(roundId, shareKey);
+    }
+
+    function startRoundPage() {
+      roundSection.hidden = false;
+      loadRound(true);
+
+      if (roundRefreshTimer) {
+        clearInterval(roundRefreshTimer);
+      }
+
+      roundRefreshTimer = window.setInterval(function() {
+        if (canRefreshRound()) {
+          loadRound();
+        }
+      }, 5000);
+    }
+
+    function leaveRoundPage() {
+      if (roundRefreshTimer) {
+        clearInterval(roundRefreshTimer);
+        roundRefreshTimer = null;
+      }
+
+      showPage('menu');
+    }
+
+    function drawRound() {
+      document.getElementById('roundTitle').textContent =
+        roundData.round.courseName;
+      const routeSummary = roundData.round.frontCourse || roundData.round.backCourse
+        ? ' ／ ' + (roundData.round.frontCourse || '前半未指定') + ' → ' +
+          (roundData.round.backCourse || '後半未指定')
+        : '';
+      document.getElementById('roundInfo').textContent =
+        roundData.round.roundDate + ' ／ ' + roundData.round.status + routeSummary;
+
+      const isEnded = roundData.round.status === '終了';
+      const isBeforeScheduledDate = roundData.round.status === '予定' &&
+        !roundData.round.canStart;
+      const select = document.getElementById('playerSelect');
+      select.replaceChildren();
+
+      roundData.players.forEach(function(player) {
+        const option = document.createElement('option');
+        option.value = player.id;
+        option.textContent = player.name;
+        select.appendChild(option);
+      });
+
+      if (selectedPlayerId &&
+          roundData.players.some(player => player.id === selectedPlayerId)) {
+        select.value = selectedPlayerId;
+      }
+
+      const joinSection = document.getElementById('joinSection');
+      const scoreSection = document.getElementById('scoreSection');
+      scoreSection.classList.toggle('is-ended', isEnded);
+      const plannedMessage = document.getElementById('plannedRoundMessage');
+
+      plannedMessage.hidden = !isBeforeScheduledDate;
+      if (isBeforeScheduledDate) {
+        plannedMessage.textContent = roundData.round.roundDate +
+          'の予定です。スコア入力はラウンド当日からできます。';
+        joinSection.hidden = true;
+        scoreSection.hidden = true;
+        return;
+      }
+
+      // 終了済みラウンドは、閲覧だけなので参加者選択を出さない。
+      if (!isEnded && !selectedPlayerId) {
+        joinSection.hidden = false;
+        scoreSection.hidden = true;
+        return;
+      }
+
+      const chosen = roundData.players.find(
+        player => player.id === selectedPlayerId
+      );
+
+      joinSection.hidden = true;
+      scoreSection.hidden = false;
+
+      document.getElementById('joinedAs').textContent = isEnded
+        ? '終了したラウンドの結果です。閲覧のみできます。'
+        : '参加者：' + (chosen ? chosen.name : '') +
+          '（全員分のスコアを入力・修正できます）';
+
+      document.getElementById('finishButton').hidden = isEnded;
+      document.getElementById('finishMessage').textContent =
+        isEnded ? 'このラウンドは終了しました。スコアは閲覧のみできます。' : '';
+
+      drawScoreTable();
+      updateFinishButtonState();
+    }
+
+    function drawScoreTable() {
+      const table = document.createElement('table');
+      table.className = 'score-table';
+
+      const thead = document.createElement('thead');
+      const nameRow = document.createElement('tr');
+      const typeRow = document.createElement('tr');
+
+      const holeHeader = document.createElement('th');
+      holeHeader.className = 'hole-head';
+      holeHeader.rowSpan = 2;
+      holeHeader.textContent = 'ホール';
+      nameRow.appendChild(holeHeader);
+
+      roundData.players.forEach(function(player) {
+        const nameHeader = document.createElement('th');
+        nameHeader.className = 'player-head';
+        nameHeader.colSpan = 2;
+        nameHeader.textContent = player.name;
+        nameRow.appendChild(nameHeader);
+
+        const strokesHeader = document.createElement('th');
+        strokesHeader.className = 'type-head';
+        strokesHeader.textContent = '打数';
+        typeRow.appendChild(strokesHeader);
+
+        const puttsHeader = document.createElement('th');
+        puttsHeader.className = 'type-head';
+        puttsHeader.textContent = 'パット';
+        typeRow.appendChild(puttsHeader);
+      });
+
+      thead.append(nameRow, typeRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      totalCellRefs = {};
+
+      roundData.players.forEach(function(player) {
+        totalCellRefs[player.id] = {
+          front: {},
+          back: {},
+          total: {}
+        };
+      });
+
+      for (let hole = 1; hole <= 18; hole++) {
+        const row = document.createElement('tr');
+
+        const holeCell = document.createElement('th');
+        holeCell.className = 'hole-cell';
+        holeCell.scope = 'row';
+        holeCell.textContent = hole + 'H';
+        holeCell.appendChild(makeParInput(hole,
+          roundData.round.pars ? roundData.round.pars[hole - 1] : ''));
+        row.appendChild(holeCell);
+
+        roundData.players.forEach(function(player) {
+          const key = player.id + ':' + hole;
+          const score = roundData.scores[key] || {};
+
+          row.appendChild(makeScoreCell(player, hole, 'strokes', score.strokes));
+          row.appendChild(makeScoreCell(player, hole, 'putts', score.putts));
+        });
+
+        tbody.appendChild(row);
+      }
+
+      [
+        { key: 'front', label: '前半（1〜9H）' },
+        { key: 'back', label: '後半（10〜18H）' },
+        { key: 'total', label: '全体合計' }
+      ].forEach(function(section) {
+        const summaryRow = document.createElement('tr');
+        summaryRow.className = section.key === 'total' ? 'total-row' : 'summary-row';
+        const label = document.createElement('th');
+        label.className = 'hole-cell';
+        label.scope = 'row';
+        label.textContent = section.label;
+        summaryRow.appendChild(label);
+
+        roundData.players.forEach(function(player) {
+          const strokesCell = document.createElement('td');
+          const puttsCell = document.createElement('td');
+          totalCellRefs[player.id][section.key].strokes = strokesCell;
+          totalCellRefs[player.id][section.key].putts = puttsCell;
+          summaryRow.append(strokesCell, puttsCell);
+        });
+        tbody.appendChild(summaryRow);
+      });
+
+      const categoryRow = document.createElement('tr');
+      categoryRow.className = 'category-total-row';
+      const categoryLabel = document.createElement('th');
+      categoryLabel.className = 'hole-cell';
+      categoryLabel.scope = 'row';
+      categoryLabel.textContent = 'Par別成績';
+      categoryRow.appendChild(categoryLabel);
+      roundData.players.forEach(function(player) {
+        const cell = document.createElement('td');
+        cell.colSpan = 2;
+        cell.className = 'category-summary-cell';
+        cell.dataset.categorySummaryPlayer = player.id;
+        categoryRow.appendChild(cell);
+      });
+      tbody.appendChild(categoryRow);
+      table.appendChild(tbody);
+      document.getElementById('scoreTable').replaceChildren(table);
+      drawMobileHistoryScoreCards();
+      updateTotals();
+    }
+
+    function drawMobileHistoryScoreCards() {
+      const container = document.getElementById('scoreMobileCards');
+      container.replaceChildren();
+      if (!roundData || roundData.round.status !== '終了') return;
+
+      roundData.players.forEach(function(player) {
+        const card = document.createElement('article');
+        card.className = 'history-player-card';
+        const heading = document.createElement('h3');
+        heading.textContent = player.name;
+        card.appendChild(heading);
+
+        const sectionTotals = [
+          { label: '前半', first: 1, last: 9 },
+          { label: '後半', first: 10, last: 18 },
+          { label: '全体', first: 1, last: 18 }
+        ];
+        const summaryLines = ['打数', 'パット'].map(function(type) {
+          const values = sectionTotals.map(function(section) {
+            let sum = 0;
+            let count = 0;
+            for (let hole = section.first; hole <= section.last; hole++) {
+              const score = roundData.scores[player.id + ':' + hole] || {};
+              const value = score[type === '打数' ? 'strokes' : 'putts'];
+              if (value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value))) {
+                sum += Number(value);
+                count++;
+              }
+            }
+            return section.label + ' ' + (count ? sum + '（' + count + 'H）' : '—');
+          });
+          return type + '：' + values.join('　');
+        });
+        const summary = document.createElement('p');
+        summary.className = 'history-player-summary';
+        summary.textContent = summaryLines.join('\n');
+        card.appendChild(summary);
+
+        const head = document.createElement('div');
+        head.className = 'history-hole-head';
+        ['Hole', 'Par', '打数', 'パット'].forEach(function(text) {
+          const cell = document.createElement('span');
+          cell.textContent = text;
+          head.appendChild(cell);
+        });
+        card.appendChild(head);
+
+        for (let hole = 1; hole <= 18; hole++) {
+          const score = roundData.scores[player.id + ':' + hole] || {};
+          const par = roundData.round.pars ? roundData.round.pars[hole - 1] : '';
+          const row = document.createElement('div');
+          row.className = 'history-hole-row';
+          const values = [
+            { className: 'history-hole-number', text: hole + 'H' },
+            { text: par === '' || par === null || par === undefined ? '—' : 'Par ' + par },
+            { text: score.strokes === '' || score.strokes === null || score.strokes === undefined ? '—' : score.strokes + '打' },
+            { text: score.putts === '' || score.putts === null || score.putts === undefined ? '—' : score.putts + 'P' }
+          ];
+          values.forEach(function(value) {
+            const cell = document.createElement('span');
+            if (value.className) cell.className = value.className;
+            cell.textContent = value.text;
+            row.appendChild(cell);
+          });
+          const result = document.createElement('span');
+          result.className = 'history-hole-result';
+          result.textContent = scoreResultName(score.strokes, par, true);
+          row.appendChild(result);
+          card.appendChild(row);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function updateTotals() {
+      if (!roundData) return;
+
+      roundData.players.forEach(function(player) {
+        const sections = [
+          { key: 'front', first: 1, last: 9 },
+          { key: 'back', first: 10, last: 18 },
+          { key: 'total', first: 1, last: 18 }
+        ];
+        sections.forEach(function(section) {
+          let strokesTotal = 0;
+          let strokesCount = 0;
+          let puttsTotal = 0;
+          let puttsCount = 0;
+          for (let hole = section.first; hole <= section.last; hole++) {
+            const strokes = getCurrentScoreValue(player.id, hole, 'strokes');
+            const putts = getCurrentScoreValue(player.id, hole, 'putts');
+            if (strokes !== '') { strokesTotal += Number(strokes); strokesCount++; }
+            if (putts !== '') { puttsTotal += Number(putts); puttsCount++; }
+          }
+          const cells = totalCellRefs[player.id][section.key];
+          cells.strokes.textContent = strokesCount
+            ? strokesTotal + '打（' + strokesCount + 'H）' : '—';
+          cells.putts.textContent = puttsCount
+            ? puttsTotal + '打（' + puttsCount + 'H）' : '—';
+        });
+      });
+      updateScoreCategories();
+      updatePerformanceSummaries();
+    }
+
+    function getCurrentScoreValue(playerId, hole, scoreType) {
+      const input = Array.from(document.querySelectorAll('.score-input'))
+        .find(function(item) {
+          return item.dataset.playerId === String(playerId) &&
+            Number(item.dataset.hole) === Number(hole) &&
+            item.dataset.scoreType === scoreType;
+        });
+      if (input) return input.value;
+      const score = roundData.scores[playerId + ':' + hole] || {};
+      return score[scoreType] === undefined || score[scoreType] === null
+        ? '' : String(score[scoreType]);
+    }
+
+    function getCurrentParValue(hole) {
+      const input = Array.from(document.querySelectorAll('.par-input'))
+        .find(function(item) { return Number(item.dataset.hole) === Number(hole); });
+      if (input) return input.value;
+      const par = roundData.round.pars && roundData.round.pars[hole - 1];
+      return par === undefined || par === null ? '' : String(par);
+    }
+
+    function scoreResultName(strokes, par, hideTripleBogeyOrWorse) {
+      if (strokes === '' || strokes === null || strokes === undefined ||
+          par === '' || par === null || par === undefined) return '';
+      const difference = Number(strokes) - Number(par);
+      if (!Number.isInteger(difference)) return '';
+      if (hideTripleBogeyOrWorse && difference >= 3) return '';
+      if (difference <= -3) return 'アルバトロス以下';
+      if (difference === -2) return 'イーグル';
+      if (difference === -1) return 'バーディ';
+      if (difference === 0) return 'パー';
+      if (difference === 1) return 'ボギー';
+      if (difference === 2) return 'ダブルボギー';
+      if (difference === 3) return 'トリプルボギー';
+      return '+' + difference;
+    }
+
+    function updateScoreCategories() {
+      document.querySelectorAll('.score-category').forEach(function(label) {
+        const hole = Number(label.dataset.hole);
+        const strokes = getCurrentScoreValue(label.dataset.playerId, hole, 'strokes');
+        label.textContent = scoreResultName(
+          strokes,
+          getCurrentParValue(hole),
+          roundData.round.status === '終了'
+        );
+      });
+    }
+
+    function updatePerformanceSummaries() {
+      if (!roundData) return;
+      const categories = [
+        'アルバトロス以下', 'イーグル', 'バーディ', 'パー',
+        'ボギー', 'ダブルボギー', 'トリプルボギー'
+      ];
+      roundData.players.forEach(function(player) {
+        const counts = {};
+        categories.forEach(function(name) { counts[name] = 0; });
+        for (let hole = 1; hole <= 18; hole++) {
+          const result = scoreResultName(
+            getCurrentScoreValue(player.id, hole, 'strokes'),
+            getCurrentParValue(hole),
+            roundData.round.status === '終了'
+          );
+          if (Object.prototype.hasOwnProperty.call(counts, result)) counts[result]++;
+        }
+        const cell = document.querySelector(
+          '[data-category-summary-player="' + player.id + '"]'
+        );
+        if (!cell) return;
+        const names = {
+          'アルバトロス以下':'アルバトロス', 'イーグル':'イーグル',
+          'バーディ':'バーディ', 'パー':'パー', 'ボギー':'ボギー',
+          'ダブルボギー':'ダブルボギー', 'トリプルボギー':'トリプルボギー'
+        };
+        cell.textContent = categories.some(function(name) { return counts[name] > 0; })
+          ? categories.map(function(name) { return names[name] + ' ' + counts[name]; }).join(' ／ ')
+          : 'Par・打数を入力すると表示';
+      });
+    }
+
+    function makeScoreCell(player, hole, scoreType, value) {
+      const cell = document.createElement('td');
+      const input = document.createElement('input');
+      const key = player.id + ':' + hole + ':' + scoreType;
+
+      input.className = 'score-input';
+      input.type = 'number';
+      input.inputMode = 'numeric';
+      input.min = scoreType === 'putts' ? '0' : '1';
+      input.max = scoreType === 'putts' ? '10' : '30';
+      input.placeholder = '—';
+      input.value = value === undefined || value === '' ? '' : value;
+      input.disabled = roundData.round.status === '終了';
+
+      input.dataset.cellKey = key;
+      input.dataset.playerId = player.id;
+      input.dataset.hole = String(hole);
+      input.dataset.scoreType = scoreType;
+      input.dataset.savedValue = input.value;
+      input.dataset.dirty = 'false';
+      input.dataset.saveQueued = 'false';
+      input.dataset.saveVersion = '0';
+
+      input.setAttribute(
+        'aria-label',
+        player.name + ' ' + hole + 'ホール ' +
+        (scoreType === 'putts' ? 'パット数' : '打数')
+      );
+
+      input.addEventListener('focus', function() {
+        pollingPaused = true;
+      });
+
+      input.addEventListener('input', function() {
+        input.dataset.dirty = 'true';
+        input.classList.remove('save-error');
+        scheduleScoreSave(input);
+        updateTotals();
+        updateFinishButtonState();
+      });
+
+      input.addEventListener('change', function() {
+        commitScoreInput(input);
+      });
+
+      input.addEventListener('blur', function() {
+        commitScoreInput(input);
+        schedulePollingResume();
+      });
+
+      cell.appendChild(input);
+
+      if (scoreType === 'strokes') {
+        const result = document.createElement('small');
+        result.className = 'score-category';
+        result.dataset.playerId = player.id;
+        result.dataset.hole = String(hole);
+        cell.appendChild(result);
+      }
+      return cell;
+    }
+
+    function makeParInput(hole, value) {
+      const select = document.createElement('select');
+      select.className = 'score-input par-input';
+      select.dataset.cellKey = 'par:' + hole;
+      select.dataset.playerId = '__ROUND_PAR__';
+      select.dataset.hole = String(hole);
+      select.dataset.scoreType = 'par';
+      select.dataset.savedValue = value === undefined || value === null ? '' : String(value);
+      select.dataset.dirty = 'false';
+      select.dataset.saveQueued = 'false';
+      select.dataset.saveVersion = '0';
+      select.disabled = roundData.round.status === '終了';
+      const blank = document.createElement('option');
+      blank.value = '';
+      blank.textContent = 'Par';
+      select.appendChild(blank);
+      [3, 4, 5].forEach(function(par) {
+        const option = document.createElement('option');
+        option.value = String(par);
+        option.textContent = String(par);
+        select.appendChild(option);
+      });
+      select.value = select.dataset.savedValue;
+      select.setAttribute('aria-label', hole + 'ホールのPar');
+      select.addEventListener('focus', function() { pollingPaused = true; });
+      select.addEventListener('input', function() {
+        select.dataset.dirty = 'true';
+        select.classList.remove('save-error');
+        scheduleScoreSave(select);
+        updateTotals();
+        updateFinishButtonState();
+      });
+      select.addEventListener('change', function() { commitScoreInput(select); });
+      select.addEventListener('blur', function() {
+        commitScoreInput(select);
+        schedulePollingResume();
+      });
+      return select;
+    }
+
+    function scheduleScoreSave(input) {
+      const key = input.dataset.cellKey;
+
+      if (scheduledScoreTimers.has(key)) {
+        clearTimeout(scheduledScoreTimers.get(key));
+      }
+
+      scheduledScoreInputs.set(key, input);
+
+      const timer = window.setTimeout(function() {
+        commitScoreInput(input);
+      }, 500);
+
+      scheduledScoreTimers.set(key, timer);
+    }
+
+    function commitScoreInput(input) {
+      const key = input.dataset.cellKey;
+
+      if (scheduledScoreTimers.has(key)) {
+        clearTimeout(scheduledScoreTimers.get(key));
+        scheduledScoreTimers.delete(key);
+      }
+
+      scheduledScoreInputs.delete(key);
+
+      const value = input.value;
+      const hasQueuedSave = input.dataset.saveQueued === 'true';
+      const lastQueuedValue = input.dataset.lastQueuedValue;
+      const savedValue = input.dataset.savedValue || '';
+
+      if (hasQueuedSave && value === lastQueuedValue) {
+        updateFinishButtonState();
+        return;
+      }
+
+      if (!hasQueuedSave && value === savedValue) {
+        input.dataset.dirty = 'false';
+        input.classList.remove('save-error');
+        updateFinishButtonState();
+        return;
+      }
+
+      enqueueScoreSave(input, value);
+    }
+
+    function enqueueScoreSave(input, value) {
+      const version = Number(input.dataset.saveVersion || 0) + 1;
+
+      input.dataset.saveVersion = String(version);
+      input.dataset.lastQueuedValue = value;
+      input.dataset.saveQueued = 'true';
+      input.dataset.dirty = 'true';
+      input.classList.remove('save-error');
+
+      pendingScoreSaves++;
+      updateFinishButtonState();
+
+      const playerId = input.dataset.playerId;
+      const hole = Number(input.dataset.hole);
+      const scoreType = input.dataset.scoreType;
+      const scoreKey = playerId + ':' + hole;
+
+      scoreSaveQueue = scoreSaveQueue.then(function() {
+        return new Promise(function(resolve) {
+          google.script.run
+            .withSuccessHandler(function() {
+              if (scoreType === 'par') {
+                if (!Array.isArray(roundData.round.pars)) {
+                  roundData.round.pars = Array(18).fill('');
+                }
+                roundData.round.pars[hole - 1] =
+                  value === '' ? '' : Number(value);
+              } else {
+                if (!roundData.scores[scoreKey]) {
+                  roundData.scores[scoreKey] = { strokes: '', putts: '' };
+                }
+                roundData.scores[scoreKey][scoreType] =
+                  value === '' ? '' : Number(value);
+              }
+
+              input.dataset.savedValue = value;
+
+              if (Number(input.dataset.saveVersion) === version) {
+                input.dataset.saveQueued = 'false';
+                input.dataset.dirty = 'false';
+                input.classList.remove('save-error');
+              }
+
+              pendingScoreSaves = Math.max(0, pendingScoreSaves - 1);
+              updateTotals();
+              updateFinishButtonState();
+
+              if (canRefreshRound()) {
+                schedulePollingResume();
+              }
+
+              resolve();
+            })
+            .withFailureHandler(function(error) {
+              if (Number(input.dataset.saveVersion) === version) {
+                input.dataset.saveQueued = 'false';
+                input.dataset.dirty = 'true';
+                input.classList.add('save-error');
+              }
+
+              pendingScoreSaves = Math.max(0, pendingScoreSaves - 1);
+              showError(error);
+              updateFinishButtonState();
+              resolve();
+            })
+            .saveScore(
+              roundId,
+              shareKey,
+              playerId,
+              hole,
+              scoreType,
+              value
+            );
+        });
+      });
+    }
+
+    document.getElementById('menuSwingButton')
+      .addEventListener('click', function() {
+        showPage('swing');
+      });
+
+    document.getElementById('swingForm')
+      .addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const form = this;
+        const fileInput = document.getElementById('swingVideo');
+        const button = document.getElementById('swingAnalyzeButton');
+        const status = document.getElementById('swingStatus');
+        const result = document.getElementById('swingResult');
+        const file = fileInput.files && fileInput.files[0];
+
+        if (!file) {
+          status.textContent = 'スイング動画を選択してください。';
+          return;
+        }
+
+        if (file.size > 20 * 1024 * 1024) {
+          status.textContent = '動画は20MB以下のファイルを選んでください。';
+          return;
+        }
+
+        result.hidden = true;
+        button.disabled = true;
+        button.textContent = 'AIが動画を分析しています…';
+        status.textContent = '動画を送信しています。完了まで数分かかる場合があります。';
+
+        google.script.run
+          .withSuccessHandler(function(analysisText) {
+            document.getElementById('swingResultText').textContent = analysisText;
+            result.hidden = false;
+            status.textContent = '分析が完了しました。';
+            button.disabled = false;
+            button.textContent = '動画をAI分析する';
+          })
+          .withFailureHandler(function(error) {
+            status.textContent = error && error.message
+              ? error.message
+              : String(error);
+            button.disabled = false;
+            button.textContent = '動画をAI分析する';
+          })
+          .analyzeSwingVideo(form);
+      });
+
+    document.getElementById('menuRoundButton')
+      .addEventListener('click', function() {
+        showPage('create');
+      });
+
+    document.getElementById('menuAnalysisButton')
+      .addEventListener('click', function() {
+        showPage('analysis');
+      });
+
+    document.getElementById('menuHistoryButton')
+      .addEventListener('click', function() {
+        showPage('history');
+      });
+
+    document.getElementById('menuUsersButton')
+      .addEventListener('click', function() {
+        showPage('users');
+      });
+
+    document.getElementById('menuChatButton')
+      .addEventListener('click', function() {
+        showPage('chat');
+      });
+
+    document.getElementById('menuRegistrationInviteButton')
+      .addEventListener('click', function() {
+        showPage('registrationInvite');
+      });
+
+    document.getElementById('scheduleIconButton')
+      .addEventListener('click', function() {
+        showPage('schedule');
+      });
+
+    document.getElementById('registrationInviteForm')
+      .addEventListener('submit', function(event) {
+        event.preventDefault();
+        const email = document.getElementById('registrationEmail').value.trim();
+        const button = document.getElementById('registrationInviteSubmit');
+        const status = document.getElementById('registrationInviteStatus');
+        button.disabled = true;
+        status.textContent = 'アプリ登録メールを送信しています…';
+        google.script.run
+          .withSuccessHandler(function() {
+            status.textContent = 'アプリ登録メールを送信しました。有効期限は7日間です。';
+            button.disabled = false;
+          })
+          .withFailureHandler(function(error) {
+            status.textContent = error && error.message
+              ? error.message
+              : 'アプリ登録メールを送信できませんでした。';
+            button.disabled = false;
+          })
+          .sendAppRegistrationInvite(email);
+      });
+
+    document.getElementById('registerHomeButton')
+      .addEventListener('click', function() {
+        showPage('menu');
+      });
+
+    document.getElementById('registerForm')
+      .addEventListener('submit', function(event) {
+        event.preventDefault();
+        const button = document.getElementById('registerSubmit');
+        const status = document.getElementById('registerStatus');
+        const name = document.getElementById('registrationName').value.trim();
+        button.disabled = true;
+        status.textContent = '登録しています…';
+        google.script.run
+          .withSuccessHandler(function(result) {
+            document.getElementById('registerForm').hidden = true;
+            status.textContent = (result && result.name ? result.name + 'さん、' : '') +
+              'MY GOLFへの登録が完了しました。';
+            document.getElementById('registerHomeButton').hidden = false;
+          })
+          .withFailureHandler(function(error) {
+            status.textContent = error && error.message
+              ? error.message
+              : '登録できませんでした。';
+            button.disabled = false;
+          })
+          .registerInvitedUser(registrationToken, name);
+      });
+
+    document.getElementById('chatMemoForm')
+      .addEventListener('submit', function(event) {
+        event.preventDefault();
+        const nameInput = document.getElementById('chatMemoName');
+        const messageInput = document.getElementById('chatMemoText');
+        const button = document.getElementById('chatMemoSubmit');
+        const status = document.getElementById('chatMemoStatus');
+        const name = nameInput.value.trim();
+        const message = messageInput.value.trim();
+        if (!name || !message) {
+          status.textContent = '投稿者名とメモを入力してください。';
+          return;
+        }
+
+        button.disabled = true;
+        status.textContent = '投稿しています…';
+        google.script.run
+          .withSuccessHandler(function(result) {
+            messageInput.value = '';
+            if (result && result.skippedReason === 'dailyLimit') {
+              status.textContent = '投稿しました。メール通知は本日の上限に達しています。';
+            } else if (result && result.skippedReason === 'quota') {
+              status.textContent = '投稿しました。メール送信枠が不足しています。';
+            } else if (result && result.recipientCount === 0) {
+              status.textContent = '投稿しました。登録ユーザーがいません。';
+            } else {
+              status.textContent = '投稿しました。メール通知 ' +
+                (result ? result.emailSent : 0) + '名';
+              if (result && result.emailFailed) {
+                status.textContent += '（失敗 ' + result.emailFailed + '名）';
+              }
+            }
+            button.disabled = false;
+            loadChatMemos();
+          })
+          .withFailureHandler(function(error) {
+            status.textContent = error && error.message
+              ? error.message
+              : '投稿できませんでした。';
+            button.disabled = false;
+          })
+          .addChatMemo({ name: name, message: message });
+      });
+
+    document.querySelectorAll('[data-back-menu]').forEach(function(button) {
+      button.addEventListener('click', function() {
+        showPage('menu');
+      });
+    });
+
+    document.getElementById('roundHomeButton')
+      .addEventListener('click', leaveRoundPage);
+
+    document.getElementById('analysisUserSelect')
+      .addEventListener('change', function() {
+        loadAnalytics(this.value);
+      });
+    document.getElementById('analysisUsersRetry')
+      .addEventListener('click', function() { loadRegisteredUsers(true); });
+    document.getElementById('swingUsersRetry')
+      .addEventListener('click', function() { loadRegisteredUsers(true); });
+
+    document.getElementById('joinButton')
+      .addEventListener('click', function() {
+        selectedPlayerId = document.getElementById('playerSelect').value;
+        drawRound();
+      });
+
+    document.getElementById('courseName').addEventListener('input', function() {
+      const name = this.value.trim();
+      courseDifficultyRequestToken++;
+      const difficultyCard = document.getElementById('courseDifficultyCard');
+      difficultyCard.replaceChildren();
+      difficultyCard.classList.remove('visible');
+      if (name !== courseRouteLookupName) {
+        courseRouteLookupName = name;
+        courseRouteRequestToken++;
+        document.getElementById('frontCourse').value = '';
+        document.getElementById('backCourse').value = '';
+        document.getElementById('courseRouteSelect').dataset.routes = '[]';
+      }
+      if (courseRouteLoadTimer) clearTimeout(courseRouteLoadTimer);
+      courseRouteLoadTimer = window.setTimeout(function() {
+        loadSavedCourseRoutes(name);
+      }, 350);
+      if (courseDifficultyTimer) clearTimeout(courseDifficultyTimer);
+      courseDifficultyTimer = window.setTimeout(function() {
+        requestCourseDifficulty(name);
+      }, 1400);
+    });
+
+    document.getElementById('courseRouteSelect')
+      .addEventListener('change', function() {
+        const routes = JSON.parse(this.dataset.routes || '[]');
+        const selected = routes[Number(this.value)];
+        if (!selected) return;
+        document.getElementById('frontCourse').value = selected.frontCourse;
+        document.getElementById('backCourse').value = selected.backCourse;
+      });
+
+    ['frontCourse', 'backCourse'].forEach(function(id) {
+      document.getElementById(id).addEventListener('input', function() {
+        document.getElementById('courseRouteSelect').value = '';
+      });
+    });
+
+    document.getElementById('createForm')
+      .addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const button = document.getElementById('createButton');
+        const message = document.getElementById('createMessage');
+        const selectedIds = Array.from(
+          document.querySelectorAll('input[name="userId"]:checked')
+        ).map(input => input.value);
+
+        button.disabled = true;
+        message.textContent = 'ラウンドを作成して登録ユーザーへメールを送っています…';
+
+        google.script.run
+          .withSuccessHandler(function(result) {
+            let status = '登録ユーザーへラウンド案内を ' + result.sent + ' 名に送信しました。';
+
+            if (result.failed > 0) {
+              status += ' ' + result.failed + ' 名には送信できませんでした。';
+            }
+
+            message.textContent = 'ラウンドを作成しました。' + status;
+
+            const link = document.getElementById('shareLink');
+            link.href = result.url;
+            link.textContent = '共有URLを開く';
+            button.disabled = false;
+          })
+          .withFailureHandler(function(error) {
+            message.textContent = error.message;
+            button.disabled = false;
+          })
+          .createRound({
+            courseName: document.getElementById('courseName').value,
+            frontCourse: document.getElementById('frontCourse').value,
+            backCourse: document.getElementById('backCourse').value,
+            roundDate: document.getElementById('roundDate').value,
+            userIds: selectedIds
+          });
+      });
+
+    document.getElementById('finishButton')
+      .addEventListener('click', function() {
+        if (hasUnsavedScoreInputs()) {
+          updateFinishButtonState();
+          return;
+        }
+
+        if (!window.confirm(
+          'ラウンドを終了して、参加者全員に結果メールを送りますか？'
+        )) {
+          return;
+        }
+
+        finishingRound = true;
+        pollingPaused = true;
+
+        document.querySelectorAll('.score-input').forEach(function(input) {
+          input.disabled = true;
+        });
+
+        updateFinishButtonState();
+
+        const message = document.getElementById('finishMessage');
+        message.textContent = 'ラウンド終了処理とメール送信をしています…';
+
+        google.script.run
+          .withSuccessHandler(function(result) {
+            finishingRound = false;
+
+            if (result.alreadyEnded) {
+              message.textContent = 'このラウンドはすでに終了しています。';
+            } else {
+              message.textContent =
+                'ラウンドを終了しました。結果メールを ' +
+                result.sent + ' 名に送信しました。' +
+                (result.failed
+                  ? ' ' + result.failed + ' 名には送信できませんでした。'
+                  : '');
+            }
+
+            loadRound(true);
+          })
+          .withFailureHandler(function(error) {
+            finishingRound = false;
+            showError(error);
+            message.textContent = error.message;
+
+            document.querySelectorAll('.score-input').forEach(function(input) {
+              input.disabled = false;
+            });
+
+            pollingPaused = false;
+            updateFinishButtonState();
+          })
+          .finishRound(roundId, shareKey);
+      });
+
+    google.script.url.getLocation(function(location) {
+      roundId = location.parameter.rid || '';
+      shareKey = location.parameter.key || '';
+      registrationToken = location.parameter.register || '';
+
+      if (registrationToken) {
+        showPage('register');
+      } else if (location.parameter.live === '1') {
+        showPage('publicLive');
+      } else if (roundId || shareKey) {
+        startRoundPage();
+      } else {
+        showPage('menu');
+      }
+    });
+  </script>
+</body>
+</html>
