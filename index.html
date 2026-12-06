@@ -387,12 +387,14 @@
 
     .table-scroll {
       width: 100%;
-      overflow-x: auto;
+      max-height: min(66vh, 650px);
+      overflow: auto;
       margin-top: 14px;
       border: 1px solid #cbd5cc;
       border-radius: 8px;
       background: white;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
 
     .score-table {
@@ -416,6 +418,14 @@
       font-size: 14px;
     }
 
+    .score-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: linear-gradient(135deg, #e8f4ed, #e8f1f8);
+      box-shadow: 0 2px 4px rgba(24, 67, 48, .12);
+    }
+
     .score-table .hole-head,
     .score-table .hole-cell {
       position: sticky;
@@ -425,21 +435,33 @@
     }
 
     .score-table .hole-head {
-      z-index: 3;
-      min-width: 76px;
+      z-index: 6;
+      min-width: 56px;
     }
 
-    .score-table .hole-cell { min-width:76px; }
-    .par-input { display:block; width:52px; height:32px; margin:3px auto 0; padding:2px; font-size:13px; }
-    .score-category { display:block; min-height:15px; margin-top:2px; color:#176b3a; font-size:11px; font-weight:700; }
+    .score-table .hole-cell { min-width:56px; }
+    .par-input { display:block; width:42px; height:27px; margin:3px auto 0; padding:1px; font-size:12px; border-color:#b8d6c4; color:#176b3a; }
+    .score-table .player-head { min-width:104px; padding:7px 3px; color:#175e49; }
+    .player-head small { display:block; margin-top:3px; color:#718278; font-size:10px; font-weight:500; }
+    .score-pair-cell { min-width:104px; padding:5px 2px !important; }
+    .score-pair-fields { display:flex; justify-content:center; align-items:center; gap:4px; }
+    .score-pair-cell .score-input { width:43px; height:36px; padding:2px; border:1px solid #b9d8c5; border-radius:8px; background:#f3faf5; color:#174c38; font-size:17px; font-weight:700; }
+    .score-pair-cell .putt-input { width:34px; border-color:#c9dced; background:#f2f7fb; color:#245d85; font-size:15px; }
+    .score-pair-cell .score-input:focus { outline:2px solid #29936b; outline-offset:1px; }
+    .score-category { display:block; min-height:14px; margin-top:3px; color:#188157; font-size:10px; line-height:1.2; font-weight:700; white-space:nowrap; }
+    .score-category[data-result="バーディ"], .score-category[data-result="イーグル"], .score-category[data-result="アルバトロス"] { color:#1875b8; }
+    .score-category[data-result="パー"] { color:#188157; }
+    .score-category[data-result="ボギー"] { color:#a06c1d; }
+    .score-category[data-result="ダブルボギー"] { color:#c04442; }
     .category-total-row th,
     .category-total-row td { background:#f6faf6; font-weight:700; }
     .category-summary-cell { min-width:190px; white-space:normal; font-size:12px; line-height:1.5; }
     .summary-row th,
     .summary-row td { background:#f7f9f7; font-weight:700; }
 
-    .score-table .player-head { min-width: 138px; }
-    .score-table .type-head { min-width: 69px; font-size: 12px; }
+    .summary-player-total { min-width:104px; padding:5px 3px !important; }
+    .summary-player-values { display:flex; justify-content:center; gap:6px; color:#24543d; font-size:11px; }
+    .summary-player-values span + span { color:#28658b; }
 
     .score-input {
       width: 62px;
@@ -3017,33 +3039,24 @@
 
       const thead = document.createElement('thead');
       const nameRow = document.createElement('tr');
-      const typeRow = document.createElement('tr');
 
       const holeHeader = document.createElement('th');
       holeHeader.className = 'hole-head';
-      holeHeader.rowSpan = 2;
-      holeHeader.textContent = 'ホール';
+      holeHeader.innerHTML = 'H<br><small>Par</small>';
       nameRow.appendChild(holeHeader);
 
       roundData.players.forEach(function(player) {
         const nameHeader = document.createElement('th');
         nameHeader.className = 'player-head';
-        nameHeader.colSpan = 2;
-        nameHeader.textContent = player.name;
+        const name = document.createElement('span');
+        name.textContent = player.name;
+        const types = document.createElement('small');
+        types.textContent = '打数 ・ Putt';
+        nameHeader.append(name, types);
         nameRow.appendChild(nameHeader);
-
-        const strokesHeader = document.createElement('th');
-        strokesHeader.className = 'type-head';
-        strokesHeader.textContent = '打数';
-        typeRow.appendChild(strokesHeader);
-
-        const puttsHeader = document.createElement('th');
-        puttsHeader.className = 'type-head';
-        puttsHeader.textContent = 'パット';
-        typeRow.appendChild(puttsHeader);
       });
 
-      thead.append(nameRow, typeRow);
+      thead.appendChild(nameRow);
       table.appendChild(thead);
 
       const tbody = document.createElement('tbody');
@@ -3072,8 +3085,7 @@
           const key = player.id + ':' + hole;
           const score = roundData.scores[key] || {};
 
-          row.appendChild(makeScoreCell(player, hole, 'strokes', score.strokes));
-          row.appendChild(makeScoreCell(player, hole, 'putts', score.putts));
+          row.appendChild(makeCompactScoreCell(player, hole, score));
         });
 
         tbody.appendChild(row);
@@ -3093,30 +3105,21 @@
         summaryRow.appendChild(label);
 
         roundData.players.forEach(function(player) {
-          const strokesCell = document.createElement('td');
-          const puttsCell = document.createElement('td');
-          totalCellRefs[player.id][section.key].strokes = strokesCell;
-          totalCellRefs[player.id][section.key].putts = puttsCell;
-          summaryRow.append(strokesCell, puttsCell);
+          const cell = document.createElement('td');
+          cell.className = 'summary-player-total';
+          const values = document.createElement('div');
+          values.className = 'summary-player-values';
+          const strokesValue = document.createElement('span');
+          const puttsValue = document.createElement('span');
+          values.append(strokesValue, puttsValue);
+          cell.appendChild(values);
+          totalCellRefs[player.id][section.key].strokes = strokesValue;
+          totalCellRefs[player.id][section.key].putts = puttsValue;
+          summaryRow.appendChild(cell);
         });
         tbody.appendChild(summaryRow);
       });
 
-      const categoryRow = document.createElement('tr');
-      categoryRow.className = 'category-total-row';
-      const categoryLabel = document.createElement('th');
-      categoryLabel.className = 'hole-cell';
-      categoryLabel.scope = 'row';
-      categoryLabel.textContent = 'Par別成績';
-      categoryRow.appendChild(categoryLabel);
-      roundData.players.forEach(function(player) {
-        const cell = document.createElement('td');
-        cell.colSpan = 2;
-        cell.className = 'category-summary-cell';
-        cell.dataset.categorySummaryPlayer = player.id;
-        categoryRow.appendChild(cell);
-      });
-      tbody.appendChild(categoryRow);
       table.appendChild(tbody);
       document.getElementById('scoreTable').replaceChildren(table);
       drawMobileHistoryScoreCards();
@@ -3255,8 +3258,8 @@
           par === '' || par === null || par === undefined) return '';
       const difference = Number(strokes) - Number(par);
       if (!Number.isInteger(difference)) return '';
-      if (hideTripleBogeyOrWorse && difference >= 3) return '';
-      if (difference <= -3) return 'アルバトロス以下';
+      if (difference >= 3) return '';
+      if (difference <= -3) return 'アルバトロス';
       if (difference === -2) return 'イーグル';
       if (difference === -1) return 'バーディ';
       if (difference === 0) return 'パー';
@@ -3270,11 +3273,13 @@
       document.querySelectorAll('.score-category').forEach(function(label) {
         const hole = Number(label.dataset.hole);
         const strokes = getCurrentScoreValue(label.dataset.playerId, hole, 'strokes');
-        label.textContent = scoreResultName(
+        const result = scoreResultName(
           strokes,
           getCurrentParValue(hole),
           roundData.round.status === '終了'
         );
+        label.textContent = result;
+        label.dataset.result = result;
       });
     }
 
@@ -3316,6 +3321,7 @@
       const key = player.id + ':' + hole + ':' + scoreType;
 
       input.className = 'score-input';
+      if (scoreType === 'putts') input.classList.add('putt-input');
       input.type = 'number';
       input.inputMode = 'numeric';
       input.min = scoreType === 'putts' ? '0' : '1';
@@ -3369,6 +3375,23 @@
         result.dataset.hole = String(hole);
         cell.appendChild(result);
       }
+      return cell;
+    }
+
+    function makeCompactScoreCell(player, hole, score) {
+      const cell = document.createElement('td');
+      cell.className = 'score-pair-cell';
+      const fields = document.createElement('div');
+      fields.className = 'score-pair-fields';
+
+      const strokesWrapper = makeScoreCell(player, hole, 'strokes', score.strokes);
+      const puttsWrapper = makeScoreCell(player, hole, 'putts', score.putts);
+      const strokesInput = strokesWrapper.querySelector('input');
+      const puttsInput = puttsWrapper.querySelector('input');
+      const category = strokesWrapper.querySelector('.score-category');
+
+      fields.append(strokesInput, puttsInput);
+      cell.append(fields, category);
       return cell;
     }
 
